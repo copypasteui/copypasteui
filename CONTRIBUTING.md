@@ -56,7 +56,7 @@ Every component, template and theme links to its card image in `images`. The sit
 | `preview` (optional, components and templates) | A short muted loop that plays on the card | https link to a WebM or MP4, up to 3 MB. End the link with `#t=<seconds>` to skip blank frames at the start |
 | `fullPage` (templates) | The whole page, top to bottom | at least 800 pixels wide and taller than it is wide, up to 1.5 MB |
 
-To make them the way the site's own are: `npm run build && npx playwright@1.54.1 install chromium && npm run screenshots -- --only <slug>`, then `npm run previews -- --only <slug>` for a video. They land in `apps/web/public/thumbs/` (ignored by git), and the preview script prints each video's `#t=` start. Keep your links working: if one breaks, CI fails and the card falls back to a live preview. We may later copy community images to our own host and update the link.
+To make them the way the site's own are: `npm run build && npx playwright@1.66.1 install chromium && npm run screenshots -- --only <slug>`, then `npm run previews -- --only <slug>` for a video. They land in `apps/web/public/thumbs/` (ignored by git), and the preview script prints each video's `#t=` start. Keep your links working: if one breaks, CI fails and the card falls back to a live preview. We may later copy community images to our own host and update the link.
 
 No photos? Use typography, real-looking data (a timetable, a price list, a job log) or a simple drawn shape in theme tokens. Don't fake photos with gradients or initials in coloured boxes — people read those as placeholders.
 

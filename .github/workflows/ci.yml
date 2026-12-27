@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04 # playwright 1.54.1 has no browsers for 26.04; move both together
+    runs-on: ubuntu-24.04 # pinned: a new Ubuntu needs a Playwright release that supports it
     # Built the same way as the live site, so the deploy can publish exactly what was checked.
     env:
       COPYPASTEUI_SITE_URL: ${{ vars.COPYPASTEUI_SITE_URL || 'https://copypasteui.dev' }}
@@ -62,7 +62,7 @@ jobs:
         run: npm run test:prompts
       - name: Render every section, template and theme (fails on runtime errors)
         run: |
-          npx playwright@1.54.1 install --with-deps chromium
+          npx playwright@1.66.1 install --with-deps chromium
           npm run check:render
       - name: Smoke tests of the main flows in a real browser
         run: npm run test:smoke
@@ -93,7 +93,7 @@ jobs:
       - run: npm ci
       - name: Build registry, MCP package and static site
         run: npm run build
-      - run: npx playwright@1.54.1 install --with-deps chromium
+      - run: npx playwright@1.66.1 install --with-deps chromium
       - name: Click, type and submit everything in every stateful section
         run: npm run check:interactions
       - name: Render every section in 3 themes × light/dark and run axe (contrast baseline can only go down)
@@ -128,7 +128,7 @@ jobs:
       - run: npm ci
       - name: Build registry, MCP package and static site
         run: npm run build
-      - run: npx playwright@1.54.1 install --with-deps chromium
+      - run: npx playwright@1.66.1 install --with-deps chromium
       - name: Nothing hidden, wrapped or overlapping at 375, 768 and 1280px
         run: npm run check:layout
 
