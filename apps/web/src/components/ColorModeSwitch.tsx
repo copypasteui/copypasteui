@@ -47,23 +47,6 @@ function useColorMode() {
   return { mode, dark };
 }
 
-/** Header icon: flips what you see now. Choosing the system's own mode goes back to following the system. */
-export function ColorModeButton({ className = "" }: { className?: string }) {
-  const { dark } = useColorMode();
-  const next: "light" | "dark" = dark ? "light" : "dark";
-  return (
-    <button
-      type="button"
-      onClick={() => apply(next === (systemDark() ? "dark" : "light") ? "system" : next)}
-      aria-label={dark ? "Switch to light colours" : "Switch to dark colours"}
-      title={dark ? "Light colours" : "Dark colours"}
-      className={`grid size-9 place-items-center rounded-md text-muted-foreground hover:text-foreground ${className}`}
-    >
-      {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
-    </button>
-  );
-}
-
 /** Footer and phone menu: all three choices, so "follow my device" is always one tap away. */
 export function ColorModeChoice({ className = "" }: { className?: string }) {
   const { mode } = useColorMode();

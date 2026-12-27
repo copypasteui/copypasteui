@@ -39,9 +39,7 @@ const single = [
 export const metadata = { ...canonical("/") };
 
 const brand = (slug: string) => getTemplate(slug)!.name.split(" — ")[0]!;
-const textLink = "underline decoration-border decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground";
 const wrap = "mx-auto max-w-[84rem] px-5 sm:px-8";
-const heading = "text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance";
 
 export default function Home() {
   // The opening of a real prompt, cut before the code.
@@ -79,7 +77,7 @@ export default function Home() {
               >
                 Browse templates
               </Link>
-              <Link href="/developers" className={textLink}>
+              <Link href="/developers" className="text-link">
                 Use it in your editor
               </Link>
             </div>
@@ -91,7 +89,7 @@ export default function Home() {
       </section>
 
       <section className={`${wrap} pt-28 md:pt-44`}>
-        <h2 className={heading}>Paste it or install it.</h2>
+        <h2 className="section-title md:text-[clamp(2.25rem,3.6vw,3.25rem)]">Paste it or install it.</h2>
         <div className="mt-10 grid gap-x-6 gap-y-14 md:mt-14 lg:grid-cols-2">
           <div className="min-w-0">
             <div aria-hidden className="flex h-80 items-end overflow-hidden rounded-xl bg-muted px-6 pt-10 sm:h-96 sm:px-12">
@@ -105,7 +103,7 @@ export default function Home() {
             <p className="mt-1.5 max-w-md text-muted-foreground">
               One prompt carries the code, the theme and your business details. It works in ChatGPT, Lovable, Bolt and v0.
             </p>
-            <Link href="/get-started" className={`mt-4 inline-block ${textLink}`}>
+            <Link href="/get-started" className="mt-4 inline-block text-link">
               How to use a prompt
             </Link>
           </div>
@@ -125,7 +123,7 @@ export default function Home() {
             <p className="mt-1.5 max-w-md text-muted-foreground">
               Ask for a section in plain words and it lands in your project as a file. Works with Claude Code, Cursor, Codex and VS Code.
             </p>
-            <Link href="/developers" className={`mt-4 inline-block ${textLink}`}>
+            <Link href="/developers" className="mt-4 inline-block text-link">
               Set up your editor
             </Link>
           </div>
@@ -133,7 +131,7 @@ export default function Home() {
       </section>
 
       <section className={`${wrap} pt-28 md:pt-44`}>
-        <h2 className={heading}>Find your trade.</h2>
+        <h2 className="section-title md:text-[clamp(2.25rem,3.6vw,3.25rem)]">Find your trade.</h2>
         <ul className="mt-10 grid gap-x-6 gap-y-12 md:mt-14 md:grid-cols-2">
           {picks.map((t) => (
             <li key={t.slug}>
@@ -167,7 +165,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <Link href="/templates" className={`w-fit text-lg ${textLink}`}>
+          <Link href="/templates" className="w-fit text-lg text-link">
             All {templates.length} templates
           </Link>
         </div>
@@ -175,8 +173,8 @@ export default function Home() {
 
       <section className={`${wrap} pt-28 md:pt-44`}>
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h2 className={heading}>Change the theme, keep the site.</h2>
-          <Link href="/themes" className={`text-lg ${textLink}`}>
+          <h2 className="section-title md:text-[clamp(2.25rem,3.6vw,3.25rem)]">Change the theme, keep the site.</h2>
+          <Link href="/themes" className="text-lg text-link">
             Try the themes
           </Link>
         </div>
@@ -190,8 +188,8 @@ export default function Home() {
 
       <section className="pt-28 md:pt-44">
         <div className={`${wrap} flex flex-wrap items-end justify-between gap-x-10 gap-y-4`}>
-          <h2 className={heading}>Or take a single section.</h2>
-          <Link href="/components" className={`text-lg ${textLink}`}>
+          <h2 className="section-title md:text-[clamp(2.25rem,3.6vw,3.25rem)]">Or take a single section.</h2>
+          <Link href="/components" className="text-lg text-link">
             Browse sections
           </Link>
         </div>

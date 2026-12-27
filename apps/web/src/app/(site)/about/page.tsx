@@ -9,7 +9,7 @@ export const metadata = {
   description: "Who makes CopyPasteUI, whether it's really free, and what you can do with it.",
 };
 
-const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="mt-12 font-display text-xl font-bold">{children}</h2>;
+const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="mt-12 text-xl font-semibold tracking-tight">{children}</h2>;
 const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
     {children}
@@ -19,7 +19,7 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
 export default function AboutPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight">About CopyPasteUI</h1>
+      <h1 className="page-title">About CopyPasteUI</h1>
 
       <div className="mt-6 space-y-4 text-muted-foreground">
         <p>

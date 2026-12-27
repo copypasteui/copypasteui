@@ -53,7 +53,7 @@ export default function TemplateDetail({
             href={`/preview/template/${slug}?theme=${theme}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm font-semibold hover:highlight"
+            className="inline-flex items-center gap-1 text-sm font-medium text-link"
           >
             Open full page <ArrowUpRight className="size-4" />
           </a>

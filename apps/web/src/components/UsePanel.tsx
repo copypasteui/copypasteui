@@ -94,15 +94,11 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
   const filled = Object.values(biz).some((v) => v.trim());
 
   return (
-    <div
-      onPointerEnter={warm}
-      onFocus={warm}
-      className="overflow-hidden rounded-lg border border-foreground bg-card text-card-foreground shadow-[4px_4px_0_var(--foreground)]"
-    >
-      <div role="tablist" aria-label="How do you build?" className="grid grid-cols-2 border-b border-foreground text-sm font-semibold">
+    <div onPointerEnter={warm} onFocus={warm} className="rounded-xl bg-muted">
+      <div role="tablist" aria-label="How do you build?" className="flex gap-6 px-6 pt-5 font-medium">
         {[
-          { id: "builder" as const, label: "With an AI builder", hint: "Lovable, Bolt, v0, ChatGPT…" },
-          { id: "code" as const, label: "In code", hint: "Claude Code, VS Code, Cursor…" },
+          { id: "builder" as const, label: "In an AI builder" },
+          { id: "code" as const, label: "In your editor" },
         ].map((d) => (
           <button
             key={d.id}
@@ -110,16 +106,15 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
             role="tab"
             aria-selected={door === d.id}
             onClick={() => setDoor(d.id)}
-            className={`px-4 py-3 text-left transition ${door === d.id ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"} ${d.id === "code" ? "border-l border-foreground" : ""}`}
+            className={`transition-colors ${door === d.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {d.label}
-            <span className={`block text-xs font-normal ${door === d.id ? "opacity-75" : ""}`}>{d.hint}</span>
           </button>
         ))}
       </div>
 
       {door === "builder" ? (
-        <div className="space-y-5 p-5">
+        <div className="space-y-6 p-6">
           <fieldset>
             <legend className="text-sm font-semibold">
               Your business <span className="font-normal text-muted-foreground">(optional)</span>
@@ -133,7 +128,7 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
                     value={biz[f.key]}
                     onChange={(e) => update(f.key, e.target.value)}
                     placeholder={f.placeholder}
-                    className="mt-1 block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-foreground"
+                    className="mt-1 block w-full rounded-md bg-card px-3 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </label>
               ))}
@@ -145,7 +140,7 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
             <button
               type="button"
               onClick={copyPrompt}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-3 font-semibold text-background shadow-[0_3px_0_var(--accent)] transition active:translate-y-0.5 active:shadow-none"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 font-semibold text-accent-foreground transition"
             >
               {copied === "loading" ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -169,10 +164,10 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
           </div>
 
           {target.slug.startsWith("admin-") && (
-            <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
+            <p className="rounded-md bg-card px-3 py-2 text-sm">
               Back-office screens need a backend and a sign-in.{" "}
-              <Link href="/components/admin#backend" className="font-semibold hover:highlight">
-                Pick yours and copy its setup prompt →
+              <Link href="/components/admin#backend" className="font-medium text-link">
+                Pick yours and copy its setup prompt
               </Link>
             </p>
           )}
@@ -186,7 +181,7 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
                     href={t.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm hover:border-foreground"
+                    className="inline-flex items-center gap-1 rounded-md bg-card px-2.5 py-1.5 text-sm"
                   >
                     {t.name} <ArrowUpRight className="size-3.5 text-muted-foreground" />
                   </a>
@@ -194,8 +189,8 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
               ))}
             </ul>
             <p className="mt-3 text-sm">
-              <Link href="/get-started" className="font-semibold hover:highlight">
-                New to this? Step-by-step guide →
+              <Link href="/get-started" className="font-medium text-link">
+                New to this? Step-by-step guide
               </Link>
             </p>
           </div>
@@ -209,7 +204,7 @@ export default function UsePanel({ target, theme, themeName }: { target: UseTarg
             <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
               <ChevronDown className="size-4 transition group-open:rotate-180" /> See what gets copied
             </summary>
-            <pre className="mt-3 max-h-80 overflow-auto rounded-md bg-muted p-3 font-mono text-[12px] leading-relaxed whitespace-pre-wrap">
+            <pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-card p-3 font-mono text-[12px] leading-relaxed whitespace-pre-wrap">
               {preview ?? "Loading…"}
             </pre>
           </details>
@@ -232,7 +227,7 @@ function CodeDoor({ target, theme }: { target: UseTarget; theme: string }) {
       : `Add the ${target.slug} section from copypasteui with the ${theme} theme`;
 
   return (
-    <div className="space-y-5 p-5 text-sm">
+    <div className="space-y-6 p-6 text-sm">
       <Row
         title="Ask your AI editor"
         note={
@@ -273,7 +268,7 @@ function CodeDoor({ target, theme }: { target: UseTarget; theme: string }) {
           </button>
           {showCode && (
             <div className="relative mt-3">
-              <pre className="max-h-[28rem] overflow-auto rounded-md bg-muted p-4 font-mono text-[12px] leading-relaxed">{target.code}</pre>
+              <pre className="max-h-[28rem] overflow-auto rounded-lg bg-card p-4 font-mono text-[12px] leading-relaxed">{target.code}</pre>
               <CopyButton
                 getText={() => target.code}
                 label="Copy code"
@@ -292,7 +287,7 @@ function Row({ title, text, note }: { title: string; text: string; note?: ReactN
   return (
     <div>
       <p className="mb-1.5 font-semibold">{title}</p>
-      <div className="flex items-start gap-2 rounded-md bg-muted px-3 py-2.5 font-mono text-[12.5px]">
+      <div className="flex items-start gap-2 rounded-lg bg-card px-3 py-2.5 font-mono text-[12.5px]">
         <span className="min-w-0 flex-1 break-words whitespace-pre-wrap">{text}</span>
         <CopyButton
           getText={() => text.replace(/ && \\\n  /g, " && ")}

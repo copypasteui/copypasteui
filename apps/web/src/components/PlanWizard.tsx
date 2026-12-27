@@ -148,9 +148,9 @@ export default function PlanWizard({ data }: { data: PlanData }) {
                   setMode(o.m);
                   go(0);
                 }}
-                className="rounded-lg border border-foreground bg-card p-5 text-left text-card-foreground shadow-[4px_4px_0_var(--foreground)] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+                className="rounded-lg border border-border bg-card p-5 text-left text-card-foreground transition"
               >
-                <span className="font-display text-xl font-bold">{o.title}</span>
+                <span className="text-xl font-semibold tracking-tight">{o.title}</span>
                 <span className="mt-2 block text-sm text-muted-foreground">{o.body}</span>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold">
                   Start <ArrowRight className="size-4" />
@@ -166,10 +166,10 @@ export default function PlanWizard({ data }: { data: PlanData }) {
             e.preventDefault();
             if (!missing.length) go(step + 1);
           }}
-          className="rounded-lg border border-foreground bg-card p-5 text-card-foreground shadow-[4px_4px_0_var(--foreground)] sm:p-7"
+          className="rounded-lg border border-border bg-card p-5 text-card-foreground sm:p-7"
         >
           <Progress list={list.map((r) => r.title)} step={step} onJump={(i) => i < step && go(i)} />
-          <h2 className="mt-6 font-display text-2xl font-bold">{round.title}</h2>
+          <h2 className="mt-6 text-2xl font-semibold tracking-tight">{round.title}</h2>
           <p className="mt-1 text-muted-foreground">{round.intro}</p>
           <div className="mt-6 space-y-7">
             {round.fields.map((f) => (
@@ -195,7 +195,7 @@ export default function PlanWizard({ data }: { data: PlanData }) {
             <button
               type="submit"
               disabled={missing.length > 0}
-              className="inline-flex items-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-[0_3px_0_var(--accent)] transition active:translate-y-0.5 active:shadow-none disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition disabled:opacity-40"
             >
               {step === list.length - 1 ? "See my plan" : "Next"} <ArrowRight className="size-4" />
             </button>
@@ -319,7 +319,7 @@ function Question({
               role={many ? "checkbox" : "radio"}
               aria-checked={on}
               onClick={() => toggle(o.value)}
-              className={`flex min-w-0 items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition ${on ? "border-foreground bg-accent text-accent-foreground" : "border-border bg-background hover:border-foreground"}`}
+              className={`flex min-w-0 items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition ${on ? "border-foreground bg-muted" : "border-border bg-background hover:border-foreground"}`}
             >
               <span
                 aria-hidden
@@ -444,15 +444,15 @@ function Result({
 
   return (
     <div className="space-y-8">
-      <div className="rounded-lg border border-foreground bg-card p-5 text-card-foreground shadow-[4px_4px_0_var(--foreground)] sm:p-7">
-        <h2 className="font-display text-2xl font-bold">Your plan</h2>
+      <div className="rounded-lg border border-border bg-card p-5 text-card-foreground sm:p-7">
+        <h2 className="text-2xl font-semibold tracking-tight">Your plan</h2>
         <dl className="mt-5 divide-y divide-border border-y border-border">
           {rows.map((r) => (
             <div key={r.title} className="grid grid-cols-[6.5rem_1fr_auto] items-baseline gap-3 py-3 text-sm sm:grid-cols-[9rem_1fr_auto]">
               <dt className="text-muted-foreground">{r.title}</dt>
               <dd className="min-w-0 break-words">{r.value}</dd>
               <dd>
-                <button type="button" onClick={() => onEdit(r.round)} className="font-semibold hover:highlight">
+                <button type="button" onClick={() => onEdit(r.round)} className="font-medium text-link">
                   Change
                 </button>
               </dd>
@@ -462,18 +462,18 @@ function Result({
         {mode === "quick" ? (
           <p className="mt-4 text-sm text-muted-foreground">
             We picked the template, pages and extras for your trade.{" "}
-            <button type="button" onClick={() => onEdit("look")} className="font-semibold text-foreground hover:highlight">
+            <button type="button" onClick={() => onEdit("look")} className="font-semibold text-foreground text-link">
               Choose them yourself →
             </button>
           </p>
         ) : null}
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-foreground bg-card text-card-foreground shadow-[4px_4px_0_var(--foreground)]">
-        <div role="tablist" aria-label="How do you build?" className="grid grid-cols-2 border-b border-foreground text-sm font-semibold">
+      <div className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground">
+        <div role="tablist" aria-label="How do you build?" className="flex gap-6 px-5 pt-5 font-medium">
           {[
-            { id: "builder" as const, label: "With an AI builder", hint: "Lovable, Bolt, v0, ChatGPT…" },
-            { id: "code" as const, label: "In code", hint: "Claude Code, VS Code, Cursor…" },
+            { id: "builder" as const, label: "In an AI builder" },
+            { id: "code" as const, label: "In your editor" },
           ].map((d) => (
             <button
               key={d.id}
@@ -481,10 +481,9 @@ function Result({
               role="tab"
               aria-selected={door === d.id}
               onClick={() => setDoor(d.id)}
-              className={`px-4 py-3 text-left transition ${door === d.id ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"} ${d.id === "code" ? "border-l border-foreground" : ""}`}
+              className={`transition-colors ${door === d.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               {d.label}
-              <span className={`block text-xs font-normal ${door === d.id ? "opacity-75" : ""}`}>{d.hint}</span>
             </button>
           ))}
         </div>
@@ -497,7 +496,7 @@ function Result({
             <button
               type="button"
               onClick={copyPrompt}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-3 font-semibold text-background shadow-[0_3px_0_var(--accent)] transition active:translate-y-0.5 active:shadow-none"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 font-semibold text-accent-foreground transition"
             >
               {copied === "loading" ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -513,7 +512,7 @@ function Result({
                   : "Copy the build prompt"}
             </button>
             <p className="text-sm">
-              <Link href="/get-started#step-3" className="font-semibold hover:highlight">
+              <Link href="/get-started#step-3" className="font-medium text-link">
                 Where to paste it, step by step →
               </Link>
             </p>
@@ -526,13 +525,13 @@ function Result({
             <button
               type="button"
               onClick={download}
-              className="inline-flex items-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-[0_3px_0_var(--accent)] transition active:translate-y-0.5 active:shadow-none"
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition"
             >
               <Download className="size-4" /> Download {PLAN_FILE}
             </button>
             <CopyText text="Use the copypasteui MCP: call get_plan for this project and build the website it describes." />
             <p className="text-sm">
-              <Link href="/developers#mcp" className="font-semibold hover:highlight">
+              <Link href="/developers#mcp" className="font-medium text-link">
                 Set up the MCP →
               </Link>
             </p>

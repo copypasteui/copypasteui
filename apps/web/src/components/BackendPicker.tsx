@@ -32,9 +32,9 @@ export default function BackendPicker({ recipes }: { recipes: Recipe[] }) {
     <section
       id="backend"
       aria-labelledby="backend-title"
-      className="scroll-mt-24 rounded-lg border border-foreground bg-card p-5 text-card-foreground shadow-[4px_4px_0_var(--foreground)] md:p-7"
+      className="scroll-mt-24 rounded-lg border border-border bg-card p-5 text-card-foreground md:p-7"
     >
-      <h2 id="backend-title" className="font-display text-2xl font-extrabold tracking-tight">
+      <h2 id="backend-title" className="text-2xl font-semibold tracking-tight">
         Pick where the data lives
       </h2>
       <p className="mt-2 max-w-3xl text-muted-foreground">
@@ -51,7 +51,7 @@ export default function BackendPicker({ recipes }: { recipes: Recipe[] }) {
                   <span className="mr-2 font-mono text-xs text-muted-foreground">{r.rank}</span>
                   {r.name}
                 </p>
-                <span className="shrink-0 font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">
+                <span className="shrink-0 text-sm text-muted-foreground">
                   {r.covers === "content"
                     ? "content only"
                     : r.audience.includes("builders") && r.audience.includes("developers")
@@ -67,10 +67,7 @@ export default function BackendPicker({ recipes }: { recipes: Recipe[] }) {
                 <span className="text-muted-foreground">Cost:</span> {r.cost}
               </p>
               {r.tested && (
-                <p
-                  className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-sm bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground"
-                  title={r.tested}
-                >
+                <p className="mt-2 inline-flex w-fit items-center gap-1.5 text-xs font-medium" title={r.tested}>
                   <Check className="size-3.5" /> Tested end to end
                 </p>
               )}

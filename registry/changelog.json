@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-26",
+    "title": "A quieter site, with bigger pictures",
+    "body": "The whole site has a new look: a plain page in one typeface, with large pictures of the templates and sections doing the talking. Templates are shown two to a row with just a name and a trade. The Themes page opens with the 19 themes that change surfaces, type or texture as well as colour, each shown on a real page, and keeps the others one click away. Short clips now play when you point at a picture instead of all at once. Search also has a fix: it no longer clears what you typed if you start before its results have loaded.",
+    "links": [
+      {
+        "label": "Browse templates",
+        "href": "/templates"
+      },
+      {
+        "label": "Browse themes",
+        "href": "/themes"
+      }
+    ]
+  },
+  {
     "date": "2026-10-24",
     "title": "Six themes in this year's styles, each with a template",
     "body": "Six new themes go further than colours and fonts, and each comes with a full template built for it. Liquid puts clear, blurred panels with a lit edge over a wash of colour, the glass look iOS 26 brought in; Clearwell Opticians uses it. Dopamine is hot pink, yellow and mint with chunky headings, for Fizzwhip Gelato. Raw is concrete grey, square corners and monospace, for the Undercroft cinema. Chrome pairs silver and violet with wide headings, for the Silverline roller rink. Tactile adds grain and pressable panels, for Hearth & Wick candles. Masthead sets headings at magazine-cover size, for Margin Books. Any theme can now use liquid glass, a tactile shadow, pill buttons and larger headings.",

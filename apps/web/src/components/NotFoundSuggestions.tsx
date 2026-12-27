@@ -62,7 +62,7 @@ export default function NotFoundSuggestions() {
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
-        className="flex w-full max-w-xl items-center gap-3 rounded-md border border-foreground bg-card px-4 py-3 text-left text-muted-foreground shadow-[0_3px_0_var(--foreground)]"
+        className="flex w-full max-w-xl items-center gap-3 rounded-md border border-border bg-card px-4 py-3 text-left text-muted-foreground"
       >
         <Search className="size-4" /> Search templates, sections and themes
         <kbd className="ml-auto font-mono text-xs">⌘K</kbd>
@@ -70,7 +70,7 @@ export default function NotFoundSuggestions() {
 
       {guesses.length > 0 && (
         <div className="mt-10">
-          <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Were you looking for</p>
+          <p className="text-sm text-muted-foreground">Were you looking for</p>
           <ul className="mt-3 divide-y divide-border border-y border-border">
             {guesses.map((g) => (
               <li key={`${g.kind}-${g.slug}`}>

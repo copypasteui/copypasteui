@@ -176,7 +176,7 @@ export default function CommandPalette() {
             data-search-panel
             onMouseDown={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
-            className="flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-foreground bg-card text-card-foreground shadow-[6px_6px_0_var(--foreground)]"
+            className="flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground"
           >
             <div className="flex items-center gap-3 border-b border-border px-4">
               <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -214,7 +214,7 @@ export default function CommandPalette() {
                 const Icon = KIND[g.kind].icon;
                 return (
                   <div key={g.kind} role="group" aria-label={KIND[g.kind].label} className="mb-2">
-                    <p className="px-3 pt-2 pb-1 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+                    <p className="px-3 pt-2 pb-1 text-sm text-muted-foreground">
                       {query.trim() ? KIND[g.kind].label : g.kind === "template" ? "Popular templates" : "Go to"}
                     </p>
                     {g.items.map((it) => {
@@ -230,16 +230,16 @@ export default function CommandPalette() {
                           data-index={i}
                           onMouseMove={() => setActive(i)}
                           onClick={() => go(it)}
-                          className={`flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 ${on ? "bg-accent text-accent-foreground" : ""}`}
+                          className={`flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 ${on ? "bg-muted" : ""}`}
                         >
                           {it.color ? (
                             <span className="size-4 shrink-0 rounded-sm border border-foreground/20" style={{ background: it.color }} />
                           ) : (
-                            <Icon className={`size-4 shrink-0 ${on ? "" : "text-muted-foreground"}`} />
+                            <Icon className={`size-4 shrink-0 ${on ? "text-foreground" : "text-muted-foreground"}`} />
                           )}
                           <span className="min-w-0 flex-1 truncate">
                             <span className="font-medium">{it.name}</span>
-                            <span className={`ml-2 text-sm ${on ? "opacity-75" : "text-muted-foreground"}`}>{it.hint}</span>
+                            <span className="ml-2 text-sm text-muted-foreground">{it.hint}</span>
                           </span>
                           {on && <ArrowRight className="size-4 shrink-0" />}
                         </div>
@@ -299,12 +299,14 @@ export function CommandPaletteButton({ className = "" }: { className?: string })
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
-      aria-label="Search (Command K)"
+      aria-keyshortcuts="Meta+K Control+K"
       className={`inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-sm text-muted-foreground transition hover:border-foreground hover:text-foreground ${className}`}
     >
       <Search className="size-4" />
-      <span className="hidden lg:inline">Search</span>
-      <kbd className="hidden font-mono text-[11px] sm:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
+      <span className="sr-only lg:not-sr-only">Search</span>
+      <kbd aria-hidden className="hidden font-mono text-[11px] sm:inline">
+        {mac ? "⌘K" : "Ctrl K"}
+      </kbd>
     </button>
   );
 }

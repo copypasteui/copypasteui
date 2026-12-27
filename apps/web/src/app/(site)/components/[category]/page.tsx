@@ -24,24 +24,23 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   const cat = getCategory(category);
   if (!cat) notFound();
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <main className="mx-auto max-w-[84rem] px-5 pt-12 sm:px-8 md:pt-20">
       <JsonLd
         data={breadcrumbs([
           ["Sections", "/components"],
           [cat.name, `/components/${category}`],
         ])}
       />
-      <h1 className="font-display text-4xl font-extrabold tracking-tight">{cat.name}</h1>
-      <p className="mt-2 text-muted-foreground">
-        Free {cat.name.toLowerCase()} sections for small-business sites. Preview any of them in any theme, then copy the prompt or install
-        it.
+      <h1 className="page-title">{cat.name}</h1>
+      <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+        {cat.count} free sections for small-business sites. Open one to try it in any theme.
       </p>
       {category === "admin" && (
         <div className="mt-8">
           <BackendPicker recipes={recipes} />
         </div>
       )}
-      <div className="mt-10">
+      <div className="mt-12">
         <ComponentBrowser
           items={components.filter((c) => c.category === category).map(summarize)}
           categories={categories}

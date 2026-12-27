@@ -10,7 +10,6 @@ import { ColorModeChoice } from "@/components/ColorModeSwitch";
 
 export type NavItem = { href: string; label: string; hint: string; match: string[] };
 
-// Builders' and developers' doors sit side by side.
 export const NAV: NavItem[] = [
   { href: "/templates", label: "Templates", hint: "Complete small-business websites", match: ["/templates"] },
   { href: "/components", label: "Sections", hint: "Heroes, menus, pricing, booking and more", match: ["/components"] },
@@ -34,19 +33,21 @@ const isActive = (path: string, item: NavItem) => {
 };
 const openSearch = () => window.dispatchEvent(new Event("open-command-palette"));
 
-/** Desktop links with the current section underlined by the highlighter. */
+// The four in the header; the phone menu lists everything and the footer has the rest.
+const DESKTOP = ["/templates", "/components", "/themes", "/developers"];
+
 export function DesktopNav() {
   const path = usePathname() ?? "/";
   return (
-    <nav aria-label="Main" className="hidden min-w-0 flex-1 gap-0.5 text-[15px] font-medium lg:flex">
-      {NAV.map((n) => {
+    <nav aria-label="Main" className="mr-auto hidden gap-8 text-[15px] lg:flex">
+      {NAV.filter((n) => DESKTOP.includes(n.href)).map((n) => {
         const on = isActive(path, n);
         return (
           <Link
             key={n.href}
             href={n.href}
             aria-current={on ? "page" : undefined}
-            className={`shrink-0 rounded-md px-3 py-2 transition hover:text-foreground ${on ? "text-foreground [background:linear-gradient(transparent_62%,var(--accent)_62%,var(--accent)_88%,transparent_88%)]" : "text-muted-foreground"}`}
+            className={`transition-colors hover:text-foreground ${on ? "font-medium text-foreground" : "text-muted-foreground"}`}
           >
             {n.label}
           </Link>
@@ -90,10 +91,7 @@ export function MobileMenu({ githubUrl }: { githubUrl: string }) {
       {/* Portalled to <body>: the header's backdrop blur would otherwise trap a fixed sheet inside it. */}
       {open &&
         createPortal(
-          <div
-            id="mobile-menu"
-            className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-foreground bg-background px-4 pb-10 lg:hidden"
-          >
+          <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-background px-5 pb-10 lg:hidden">
             <button
               type="button"
               onClick={() => {
@@ -116,9 +114,7 @@ export function MobileMenu({ githubUrl }: { githubUrl: string }) {
                     className="flex items-center justify-between gap-4 border-b border-border py-4"
                   >
                     <span>
-                      <span className={`block font-display text-2xl font-extrabold tracking-tight ${on ? "highlight" : ""}`}>
-                        {n.label}
-                      </span>
+                      <span className="block text-2xl font-semibold tracking-tight">{n.label}</span>
                       <span className="mt-0.5 block text-sm text-muted-foreground">{n.hint}</span>
                     </span>
                     <ArrowRight className="size-5 shrink-0 text-muted-foreground" />

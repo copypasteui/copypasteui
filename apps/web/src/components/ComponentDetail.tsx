@@ -34,7 +34,7 @@ export default function ComponentDetail({
             href={`${previewSrc}?theme=${theme}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm font-semibold hover:highlight"
+            className="inline-flex items-center gap-1 text-sm font-medium text-link"
           >
             Open full screen <ArrowUpRight className="size-4" />
           </a>

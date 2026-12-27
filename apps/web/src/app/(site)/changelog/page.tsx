@@ -22,15 +22,12 @@ export default function ChangelogPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-foreground pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">Release notes</h1>
+          <h1 className="page-title">Release notes</h1>
           <p className="mt-3 max-w-xl text-muted-foreground">New templates, sections, themes and tools for your editor, newest first.</p>
         </div>
-        <a
-          href="/feed.xml"
-          className="inline-flex items-center gap-2 rounded-md border border-foreground px-3 py-1.5 text-sm font-semibold shadow-[0_2px_0_var(--foreground)] transition hover:bg-accent hover:text-accent-foreground"
-        >
+        <a href="/feed.xml" className="inline-flex items-center gap-2 font-medium text-link">
           <Rss className="size-4" /> RSS feed
         </a>
       </div>
@@ -45,8 +42,8 @@ export default function ChangelogPage() {
               .filter((e) => e.date === date)
               .map((e) => (
                 <article key={e.id} id={e.id} className="scroll-mt-24">
-                  <h3 className="font-display text-2xl font-bold tracking-tight">
-                    <a href={`#${e.id}`} className="hover:highlight">
+                  <h3 className="text-2xl font-semibold tracking-tight">
+                    <a href={`#${e.id}`} className="text-link">
                       {e.title}
                     </a>
                   </h3>
@@ -54,7 +51,7 @@ export default function ChangelogPage() {
                   {e.links.length > 0 && (
                     <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
                       {e.links.map((l) => (
-                        <a key={l.href} href={l.href} className="font-semibold hover:highlight">
+                        <a key={l.href} href={l.href} className="font-medium text-link">
                           {l.label} →
                         </a>
                       ))}
@@ -83,7 +80,7 @@ export default function ChangelogPage() {
                       {e.items.slice(SHOWN, SHOWN + LISTED).map((it, i) => (
                         <span key={it.slug}>
                           {i > 0 && ", "}
-                          <Link href={it.href} className="text-foreground hover:highlight">
+                          <Link href={it.href} className="text-foreground text-link">
                             {it.name}
                           </Link>
                         </span>

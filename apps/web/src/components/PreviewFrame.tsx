@@ -157,10 +157,7 @@ export default function PreviewFrame({
         </div>
       </div>
 
-      <div
-        ref={stage}
-        className="relative flex justify-center bg-muted/60 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]"
-      >
+      <div ref={stage} className="relative flex justify-center bg-muted">
         <iframe
           key={`${replay}-${sandboxed}`}
           ref={frame}

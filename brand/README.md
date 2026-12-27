@@ -1,7 +1,7 @@
 # CopyPasteUI brand
 
 The idea in one line: **⌘V — paste a real design**. The mark is the two keys you press to paste, drawn as keycaps.
-Yellow is the highlighter you'd run over the part that matters. Everything else is ink on paper.
+Everything around the work is neutral. The templates are the colour on the page, and yellow marks the one thing to press.
 
 ![CopyPasteUI wordmark](logo/wordmark.svg)
 
@@ -30,36 +30,33 @@ All logos are SVG with the lettering converted to shapes, so they look the same 
 
 ## Colours
 
-| Name | Hex | Use |
-| --- | --- | --- |
-| Ink | `#141412` | Text, buttons, key bases, borders that matter |
-| Paper | `#f5f3ec` | Page background |
-| Card | `#fffdf7` | Cards, panels, the ⌘ key face |
-| Highlighter | `#ffe14d` | The V key, highlights behind key words, the main accent. Never for text on paper (contrast too low) |
-| Muted | `#5f5d55` | Secondary text, the "ui" in the wordmark |
-| Rule | `#dcd8cb` | Hairlines and quiet borders |
-| Night | `#121210` | Dark-mode background |
-| Night text | `#f2efe4` | Text on Night |
-| Night muted | `#a3a093` | Secondary text on Night |
+| Name | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Background | `#ffffff` | `#101010` | Pages |
+| Text | `#161616` | `#f2f2f2` | Headings, body, links |
+| Muted text | `#666666` | `#a3a3a3` | Secondary text |
+| Panel | `#f4f4f4` | `#1a1a1a` | Areas set apart from the page, instead of a border or a shadow |
+| Rule | `#dedede` | `#3a3a3a` | Hairlines, link underlines |
+| Yellow | `#ffe14d` | `#ffe14d` | The V key and a page's main button. Nothing else, and never for text |
 
-On dark backgrounds the highlighter is used at about 38% opacity behind text so light text stays readable.
+The logo files keep their own ink, `#141412`.
 
 ## Type
 
 | Role | Font | Notes |
 | --- | --- | --- |
-| Display | **Bricolage Grotesque** ExtraBold (800), tight tracking (−3%) | Headlines and the wordmark |
-| Text | **Hanken Grotesk** 400–600 | Body copy, UI |
-| Mono | **JetBrains Mono** 500–600 | Code, labels in small caps, keycaps |
+| Headings and text | **Hanken Grotesk** 400–600 | Headings are SemiBold with tight tracking (−4.5% for page titles, −3.5% for sections) |
+| Code | **JetBrains Mono** 400–600 | Code and keycaps only, never labels |
+| Logo files | **Bricolage Grotesque** ExtraBold | Already converted to shapes; not loaded on the site |
 
 All three are free under the SIL Open Font License, from Google Fonts.
 
-## Signature details
+## Layout
 
-- **Keycaps:** a light face on a darker base with a thicker bottom edge, like a real key. Used for the logo, ⌘K hints and the paste chip.
-- **Highlighter stroke:** a slightly slanted yellow band behind the lower half of one or two key words in a headline. One per heading, at most.
-- **Hard offset shadow:** important panels get a solid 4–6px shadow in Ink or Highlighter, never a blurred one.
-- **Paper slip:** prompts and copyable text sit on a card with a dashed border.
+- **Pictures first:** real templates and sections, large and uncropped at the top, with a name and at most one more word.
+- **Space, not lines:** sections are separated by white space. No grid lines, offset shadows, highlighter strokes or dashed cards.
+- **One main button a page.** Everything else that goes somewhere is an underlined word.
+- **Choices are words:** the chosen one is in full-strength text, the rest are muted. No rows of pills.
 
 ## Voice
 

@@ -41,7 +41,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ cate
   const siblings = collection ? collection.sections.filter((s) => s !== slug).map((s) => summarize(getComponent(s)!)) : [];
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-[84rem] px-5 pt-10 sm:px-8">
       <JsonLd
         data={[
           breadcrumbs([
@@ -80,24 +80,17 @@ export default async function ComponentPage({ params }: { params: Promise<{ cate
       </nav>
       <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">{c.name}</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">{c.description}</p>
+          <h1 className="page-title">{c.name}</h1>
+          <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">{c.description}</p>
         </div>
-        <div className="flex flex-wrap gap-2 text-xs">
-          {c.license === license.id ? (
-            <span className="rounded-full bg-muted px-3 py-1">Free for commercial use</span>
-          ) : (
-            <span
-              className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary"
-              title={`Contributed under the ${c.license} licence`}
-            >
-              {c.license} licence
-            </span>
-          )}
-          <a href={source} className="rounded-full bg-muted px-3 py-1 hover:text-primary">
+        <p className="flex shrink-0 gap-5 text-sm text-muted-foreground">
+          <span title={c.license === license.id ? undefined : `Contributed under the ${c.license} licence`}>
+            {c.license === license.id ? "Free for commercial use" : `${c.license} licence`}
+          </span>
+          <a href={source} className="transition-colors hover:text-foreground">
             by {c.author.github ? `@${c.author.github}` : c.author.name}
           </a>
-        </div>
+        </p>
       </div>
 
       <div className="mt-8">
@@ -113,31 +106,20 @@ export default async function ComponentPage({ params }: { params: Promise<{ cate
       </div>
       <p className="mt-6 text-sm text-muted-foreground">
         Found a bug or have a better idea?{" "}
-        <a href={source} className="font-semibold text-foreground hover:highlight">
-          Improve this section on GitHub →
+        <a href={source} className="font-semibold text-foreground text-link">
+          Improve this section on GitHub
         </a>
       </p>
 
       {collection && (
-        <section className="mt-16 rounded-2xl border border-border bg-muted/50 p-6 md:p-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">Collection</p>
-              <h2 className="mt-2 font-display text-2xl font-bold">
-                Part of {collection.name.split(" — ")[0]}: {collection.sections.length} matching sections
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Same theme, same voice. Use them together for a complete page, or grab the whole thing in one prompt.
-              </p>
-            </div>
-            <Link
-              href={`/templates/${collection.slug}`}
-              className="shrink-0 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
-            >
-              View full page →
+        <section className="mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <h2 className="section-title">More from {collection.name.split(" — ")[0]}</h2>
+            <Link href={`/templates/${collection.slug}`} className="text-lg text-link">
+              See the whole template
             </Link>
           </div>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {siblings.map((r) => (
               <ComponentCard key={r.slug} c={r} theme={defaultTheme} />
             ))}
@@ -146,9 +128,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ cate
       )}
 
       {!collection && related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold">More {cat.name.toLowerCase()}</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-24">
+          <h2 className="section-title">More {cat.name.toLowerCase()}</h2>
+          <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <ComponentCard key={r.slug} c={r} theme={defaultTheme} />
             ))}

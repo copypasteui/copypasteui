@@ -72,7 +72,9 @@ export default function McpSetup() {
 function Snippet({ text }: { text: string }) {
   return (
     <div className="mt-2 flex items-start gap-3 rounded-lg bg-muted p-4">
-      <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-[13px] leading-relaxed">{text}</pre>
+      <pre tabIndex={0} className="min-w-0 flex-1 overflow-x-auto font-mono text-[13px] leading-relaxed">
+        {text}
+      </pre>
       <CopyButton getText={() => text} label="Copy" variant="ghost" className="shrink-0 px-3 py-1.5" />
     </div>
   );

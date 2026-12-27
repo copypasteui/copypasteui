@@ -29,10 +29,8 @@ export default function PlanPage() {
   };
   return (
     <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Website plan</p>
-      <h1 className="mt-5 font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
-        What does <span className="highlight">your business</span> need from its website?
-      </h1>
+      <p className="text-sm text-muted-foreground">Website plan</p>
+      <h1 className="mt-5 page-title">What does your business need from its website?</h1>
       <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
         We&apos;ll ask what you do, where you are and what customers should do when they land on your site. At the end you copy one prompt
         into Lovable, Bolt, v0 or ChatGPT. Using Claude Code or Cursor? Download the plan as a file instead.

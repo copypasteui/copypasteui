@@ -9,29 +9,40 @@ const wantsStill = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
   Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
-/** Muted loop over the thumbnail that plays while the card is on screen. */
-function PreviewVideo({ src, start }: { src: string; start: number }) {
+/** Muted loop over the thumbnail. It plays while its card is pointed at or focused, or with play="view" while on screen. */
+function PreviewVideo({ src, start, play }: { src: string; start: number; play: "hover" | "view" }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          if (!video.src) video.src = src;
-          if (video.currentTime < start) video.currentTime = start;
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(video);
-    return () => io.disconnect();
-  }, [src, start]);
+    const go = () => {
+      if (!video.src) video.src = src;
+      if (video.currentTime < start) video.currentTime = start;
+      video.play().catch(() => {});
+    };
+    const stop = () => {
+      video.pause();
+      if (play === "hover") setPlaying(false);
+    };
+    if (play === "view") {
+      const io = new IntersectionObserver(([entry]) => (entry?.isIntersecting ? go() : stop()), { threshold: 0.6 });
+      io.observe(video);
+      return () => io.disconnect();
+    }
+    const card = video.closest(".group");
+    const events = [
+      ["pointerenter", go],
+      ["focusin", go],
+      ["pointerleave", stop],
+      ["focusout", stop],
+    ] as const;
+    for (const [name, fn] of events) card?.addEventListener(name, fn);
+    return () => {
+      for (const [name, fn] of events) card?.removeEventListener(name, fn);
+    };
+  }, [src, start, play]);
 
   return (
     <video
@@ -50,7 +61,7 @@ function PreviewVideo({ src, start }: { src: string; start: number }) {
         e.currentTarget.play().catch(() => {});
       }}
       onError={() => setPlaying(false)}
-      className={`pointer-events-none absolute inset-0 size-full object-cover object-top transition duration-500 group-hover:scale-[1.03] ${playing ? "opacity-100" : "opacity-0"}`}
+      className={`pointer-events-none absolute inset-0 size-full object-cover object-top transition duration-500 group-hover:scale-[1.02] ${playing ? "opacity-100" : "opacity-0"}`}
     />
   );
 }
@@ -64,12 +75,14 @@ export default function Thumb({
   video = null,
   previewSrc,
   alt,
+  play = "hover",
   className = "",
 }: {
   src: string;
-  video?: string | null;
+  video?: string | null | undefined;
   previewSrc: string;
   alt: string;
+  play?: "hover" | "view" | undefined;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -99,9 +112,9 @@ export default function Thumb({
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className={`absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03] ${className}`}
+        className={`absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02] ${className}`}
       />
-      {video && motion && <PreviewVideo src={video.replace(/#t=.*$/, "")} start={startOf(video)} />}
+      {video && motion && <PreviewVideo src={video.replace(/#t=.*$/, "")} start={startOf(video)} play={play} />}
     </>
   );
 }

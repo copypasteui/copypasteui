@@ -7,7 +7,7 @@ export default function Logo({ wordmark = true, className = "" }: { wordmark?: b
         <kbd className="keycap bg-accent text-accent-foreground">V</kbd>
       </span>
       {wordmark && (
-        <span className="font-display font-extrabold tracking-tight">
+        <span className="font-semibold tracking-tight">
           copypaste<span className="text-muted-foreground">ui</span>
         </span>
       )}

@@ -2,27 +2,26 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Site chrome tokens. Component previews run in an iframe and get the theme the visitor picks. */
-/* Site chrome tokens: ink on paper with a highlighter. Component previews run in an iframe and get the theme the visitor picks. */
+/* Site chrome tokens: neutral greys, one typeface and one accent (the keycap yellow, for a page's main button), so the
+   templates are the colour on the page. Component previews run in an iframe and get the theme the visitor picks. */
 :root {
-  --background: #f5f3ec;
-  --foreground: #141412;
-  --card: #fffdf7;
-  --card-foreground: #141412;
-  --primary: #141412;
-  --primary-foreground: #fffdf7;
-  --secondary: #ebe8dd;
-  --secondary-foreground: #141412;
-  --muted: #edeadf;
-  --muted-foreground: #5f5d55;
+  --background: #ffffff;
+  --foreground: #161616;
+  --card: #ffffff;
+  --card-foreground: #161616;
+  --primary: #161616;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #161616;
+  --muted: #f4f4f4;
+  --muted-foreground: #666666;
   --accent: #ffe14d;
   --accent-foreground: #241f00;
-  --border: #dcd8cb;
-  --ring: #141412;
-  --radius: 0.5rem;
+  --border: #dedede;
+  --ring: #161616;
+  --radius: 0.75rem;
   --font-sans: var(--site-font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--site-font-display), ui-sans-serif, system-ui, sans-serif;
-  --highlight: #ffe14d;
+  --font-display: var(--font-sans);
   --font-mono: var(--site-font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Theme style (see themeStyle in scripts/build-registry.mjs): Tailwind's defaults until a theme changes them. */
   --border-width: 1px;
@@ -42,66 +41,6 @@
   color-scheme: light;
 }
 :root:not(.preview-root)[data-theme="dark"] {
-  --background: #121210;
-  --foreground: #f2efe4;
-  --card: #1a1a17;
-  --card-foreground: #f2efe4;
-  --primary: #ffe14d;
-  --primary-foreground: #241f00;
-  --secondary: #22221e;
-  --secondary-foreground: #f2efe4;
-  --muted: #1d1d1a;
-  --muted-foreground: #a3a093;
-  --accent: #ffe14d;
-  --accent-foreground: #241f00;
-  --border: #302f2a;
-  --ring: #ffe14d;
-  /* A dimmer marker so light text stays readable over it. */
-  --highlight: rgb(255 225 77 / 0.38);
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not(.preview-root):not([data-theme="light"]) {
-    --background: #121210;
-    --foreground: #f2efe4;
-    --card: #1a1a17;
-    --card-foreground: #f2efe4;
-    --primary: #ffe14d;
-    --primary-foreground: #241f00;
-    --secondary: #22221e;
-    --secondary-foreground: #f2efe4;
-    --muted: #1d1d1a;
-    --muted-foreground: #a3a093;
-    --accent: #ffe14d;
-    --accent-foreground: #241f00;
-    --border: #302f2a;
-    --ring: #ffe14d;
-    /* A dimmer marker so light text stays readable over it. */
-    --highlight: rgb(255 225 77 / 0.38);
-    color-scheme: dark;
-  }
-}
-
-/* The quiet look (app/(home)/layout.tsx): neutral greys and one typeface, so the templates are the colour on the page.
-   The keycap yellow stays as the accent, for the one main button. */
-:root:not(.preview-root):has([data-quiet]) {
-  --background: #ffffff;
-  --foreground: #161616;
-  --card: #ffffff;
-  --card-foreground: #161616;
-  --primary: #161616;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f4;
-  --secondary-foreground: #161616;
-  --muted: #f4f4f4;
-  --muted-foreground: #666666;
-  --border: #dedede;
-  --ring: #161616;
-  --radius: 0.75rem;
-  --font-display: var(--font-sans);
-  --highlight: transparent;
-}
-:root:not(.preview-root)[data-theme="dark"]:has([data-quiet]) {
   --background: #101010;
   --foreground: #f2f2f2;
   --card: #1f1f1f;
@@ -112,11 +51,14 @@
   --secondary-foreground: #f2f2f2;
   --muted: #1a1a1a;
   --muted-foreground: #a3a3a3;
+  --accent: #ffe14d;
+  --accent-foreground: #241f00;
   --border: #3a3a3a;
   --ring: #f2f2f2;
+  color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not(.preview-root):not([data-theme="light"]):has([data-quiet]) {
+  :root:not(.preview-root):not([data-theme="light"]) {
     --background: #101010;
     --foreground: #f2f2f2;
     --card: #1f1f1f;
@@ -127,20 +69,12 @@
     --secondary-foreground: #f2f2f2;
     --muted: #1a1a1a;
     --muted-foreground: #a3a3a3;
+    --accent: #ffe14d;
+    --accent-foreground: #241f00;
     --border: #3a3a3a;
     --ring: #f2f2f2;
+    color-scheme: dark;
   }
-}
-:root:has([data-quiet]) [data-search-panel] {
-  border-color: var(--border);
-  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.3);
-}
-:root:has([data-quiet]) .keycap {
-  border-color: transparent;
-  box-shadow: none;
-}
-:root:has([data-quiet]) .keycap:not(.bg-accent) {
-  background: var(--muted);
 }
 
 @theme inline {
@@ -247,76 +181,41 @@ body {
   }
 }
 
-@keyframes showcase-scroll {
-  to {
-    transform: translateX(-50%);
+/* Page and section headings, the same size and weight everywhere on the site. */
+@utility page-title {
+  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+@utility section-title {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@utility text-link {
+  text-decoration: underline 1px var(--border);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 0.15s;
+  &:hover {
+    text-decoration-color: var(--foreground);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [style*="showcase-scroll"] {
-    animation: none !important;
-  }
-}
-
-/* Brand pieces: keycaps (⌘ V), a hand-drawn highlighter stroke and a dashed "clipboard slip". */
+/* The ⌘ V keycaps in the logo and on the 404 page. */
 @utility keycap {
   display: inline-grid;
   place-items: center;
   min-width: 1.9em;
   height: 1.9em;
   padding: 0 0.45em;
-  border: 1px solid var(--foreground);
   border-radius: 0.35em;
-  background: var(--card);
-  color: var(--card-foreground);
-  box-shadow: 0 0.18em 0 var(--foreground);
+  background: var(--muted);
+  color: var(--foreground);
   font-family: var(--font-mono);
   font-weight: 600;
   line-height: 1;
-}
-
-@utility highlight {
-  background-image: linear-gradient(
-    100deg,
-    transparent 0.2em,
-    var(--highlight) 0.2em,
-    var(--highlight) calc(100% - 0.15em),
-    transparent calc(100% - 0.15em)
-  );
-  background-size: 100% 0.42em;
-  background-position: 0 88%;
-  background-repeat: no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  color: inherit;
-}
-
-@utility slip {
-  border: 1.5px dashed var(--border);
-  background: var(--card);
-  border-radius: var(--radius);
-}
-
-@keyframes page-scroll {
-  0%,
-  12% {
-    transform: translateY(0);
-  }
-  88%,
-  100% {
-    transform: translateY(calc(-100% + var(--frame-h, 400px)));
-  }
-}
-
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .motion-safe-scroll {
-    animation: none !important;
-  }
 }

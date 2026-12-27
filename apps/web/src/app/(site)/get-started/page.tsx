@@ -120,10 +120,10 @@ const faqs = [
 ];
 
 const Step = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
-  <section id={`step-${n}`} className="grid scroll-mt-24 gap-4 border-t border-foreground py-10 md:grid-cols-[4rem_1fr]">
+  <section id={`step-${n}`} className="grid scroll-mt-24 gap-4 border-t border-border py-10 md:grid-cols-[4rem_1fr]">
     <p className="font-mono text-3xl font-semibold text-muted-foreground">{String(n).padStart(2, "0")}</p>
     <div className="min-w-0">
-      <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
       <div className="mt-4 max-w-2xl space-y-4 text-muted-foreground">{children}</div>
     </div>
   </section>
@@ -131,23 +131,14 @@ const Step = ({ n, title, children }: { n: number; title: string; children: Reac
 
 const Shot = ({ src, alt, w, h, className = "" }: { src: string; alt: string; w: number; h: number; className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img
-    src={src}
-    alt={alt}
-    width={w}
-    height={h}
-    loading="lazy"
-    className={`rounded-lg border border-foreground shadow-[4px_4px_0_var(--foreground)] ${className}`}
-  />
+  <img src={src} alt={alt} width={w} height={h} loading="lazy" className={`rounded-lg border border-border ${className}`} />
 );
 
 export default function GetStartedPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
-      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Get started · no coding</p>
-      <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
-        Your business website, built by AI from a <span className="highlight">real design</span>.
-      </h1>
+      <p className="text-sm text-muted-foreground">Get started · no coding</p>
+      <h1 className="mt-5 max-w-3xl page-title">Your business website, built by AI from a real design.</h1>
       <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
         Pick a template made for your kind of business, add your details, paste one prompt into the AI tool you already use, and publish.
         Most people have a first version in under an hour.
@@ -161,13 +152,13 @@ export default function GetStartedPage() {
       </nav>
       <p className="mt-6 text-sm text-muted-foreground">
         Not sure which template or pages you need?{" "}
-        <Link href="/plan" className="font-semibold text-foreground hover:highlight">
+        <Link href="/plan" className="font-semibold text-foreground text-link">
           Answer a few questions and get one prompt →
         </Link>
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
         Comfortable with code or an AI editor like Claude Code or Cursor?{" "}
-        <Link href="/developers" className="font-semibold text-foreground hover:highlight">
+        <Link href="/developers" className="font-semibold text-foreground text-link">
           Use the developer route →
         </Link>
       </p>
@@ -192,7 +183,7 @@ export default function GetStartedPage() {
           </ul>
           <Shot src="/guide/pick.jpg" alt="The templates page, grouped by industry" w={1600} h={900} className="w-full" />
           <p>
-            <Link href="/templates" className="inline-flex items-center gap-1 font-semibold text-foreground hover:highlight">
+            <Link href="/templates" className="inline-flex items-center gap-1 font-semibold text-foreground text-link">
               See all {templates.length} templates <ArrowRight className="size-4" />
             </Link>
           </p>
@@ -226,10 +217,10 @@ export default function GetStartedPage() {
             {tools.map((t) => (
               <div key={t.name} className="rounded-lg border border-border bg-card p-4 text-card-foreground">
                 <p className="flex items-baseline justify-between gap-2">
-                  <a href={t.href} target="_blank" rel="noopener noreferrer" className="font-semibold hover:highlight">
+                  <a href={t.href} target="_blank" rel="noopener noreferrer" className="font-medium text-link">
                     {t.name} ↗
                   </a>
-                  <span className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">{t.kind}</span>
+                  <span className="text-sm text-muted-foreground">{t.kind}</span>
                 </p>
                 <p className="mt-1.5 text-sm text-muted-foreground">{t.how}</p>
               </div>
@@ -289,7 +280,7 @@ export default function GetStartedPage() {
                   <a
                     href={s.link.href}
                     {...(s.link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="mt-2 inline-block text-sm font-semibold hover:highlight"
+                    className="mt-2 inline-block text-sm font-medium text-link"
                   >
                     {s.link.label} {s.link.href.startsWith("http") ? "↗" : "→"}
                   </a>
@@ -300,8 +291,8 @@ export default function GetStartedPage() {
         </Step>
       </div>
 
-      <section className="border-t border-foreground py-10">
-        <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">Questions</h2>
+      <section className="border-t border-border py-10">
+        <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
         <div className="mt-6 divide-y divide-border border-y border-border">
           {faqs.map((f) => (
             <details key={f.q} className="group py-4">
@@ -315,10 +306,10 @@ export default function GetStartedPage() {
         </div>
       </section>
 
-      <div className="flex flex-col gap-3 border-t border-foreground pt-10 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-t border-border pt-10 sm:flex-row sm:items-center">
         <Link
           href="/templates"
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-foreground bg-foreground px-6 py-3 font-semibold text-background shadow-[0_3px_0_var(--accent)]"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 font-semibold text-accent-foreground"
         >
           Pick a template <ArrowRight className="size-4" />
         </Link>

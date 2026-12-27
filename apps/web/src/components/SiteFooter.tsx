@@ -1,26 +1,24 @@
 import Link from "next/link";
 import { ColorModeChoice } from "@/components/ColorModeSwitch";
-import Logo from "@/components/Logo";
 import { githubUrl, requestTradeUrl } from "@/lib/config";
-import { components, templates, themes } from "@/lib/registry";
 
 const groups = [
   {
     title: "Library",
     links: [
-      { href: "/templates", label: `${templates.length} templates` },
-      { href: "/components", label: `${components.length} sections` },
-      { href: "/themes", label: `${themes.length} themes` },
+      { href: "/templates", label: "Templates" },
+      { href: "/components", label: "Sections" },
+      { href: "/themes", label: "Themes" },
       { href: "/backgrounds", label: "Backgrounds" },
     ],
   },
   {
-    title: "Use it from",
+    title: "Build",
     links: [
-      { href: "/get-started", label: "An AI builder" },
+      { href: "/get-started", label: "In an AI builder" },
+      { href: "/developers", label: "In your editor" },
       { href: "/plan", label: "Plan your site" },
-      { href: "/developers#mcp", label: "Your editor (MCP)" },
-      { href: "/developers", label: "shadcn, CLI and API" },
+      { href: requestTradeUrl(), label: "Request a trade" },
     ],
   },
   {
@@ -28,9 +26,7 @@ const groups = [
     links: [
       { href: "/about", label: "About" },
       { href: "/changelog", label: "Release notes" },
-      { href: "/feed.xml", label: "RSS feed" },
       { href: "/contribute", label: "Contribute" },
-      { href: requestTradeUrl(), label: "Request a trade" },
       { href: githubUrl, label: "GitHub" },
     ],
   },
@@ -38,49 +34,46 @@ const groups = [
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
-          <div>
-            <Logo className="text-xl" />
-            <p className="mt-5 max-w-sm text-muted-foreground">Free for any website you build, client work included.</p>
-            <ColorModeChoice className="mt-6" />
+    <footer className="mx-auto max-w-[84rem] px-5 pt-28 pb-10 sm:px-8 md:pt-36">
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+        <div>
+          <p className="max-w-xs text-lg text-balance">Free for your own sites and your clients&apos;.</p>
+          <a
+            href={`${githubUrl}/blob/main/LICENSE`}
+            className="mt-2 inline-block text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Read the licence
+          </a>
+          <div className="mt-8">
+            <ColorModeChoice />
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-            {groups.map((g) => (
-              <div key={g.title}>
-                <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">{g.title}</p>
-                <ul className="mt-4 space-y-2.5">
-                  {g.links.map((l) => (
-                    <li key={l.label}>
-                      <a href={l.href} className="hover:highlight">
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          {groups.map((g) => (
+            <nav key={g.title} aria-label={g.title}>
+              <p className="font-medium">{g.title}</p>
+              <ul className="mt-3 space-y-2">
+                {g.links.map((l) => (
+                  <li key={l.label}>
+                    <a href={l.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
       </div>
-      <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 font-mono text-xs text-muted-foreground sm:px-6">
-          <p>
-            © {new Date().getFullYear()} Nidhin Radh P V and CopyPasteUI contributors · PolyForm Shield 1.0.0 · free to use in any website
-          </p>
-          <p className="flex gap-4">
-            <Link href="/terms" className="hover:text-foreground">
-              Terms
+      <div className="mt-20 flex flex-wrap justify-between gap-x-8 gap-y-3 text-sm text-muted-foreground">
+        <p>© {new Date().getFullYear()} Nidhin Radh P V and CopyPasteUI contributors</p>
+        <p className="flex gap-6">
+          {["Terms", "Privacy", "Cookies"].map((l) => (
+            <Link key={l} href={`/${l.toLowerCase()}`} className="transition-colors hover:text-foreground">
+              {l}
             </Link>
-            <Link href="/privacy" className="hover:text-foreground">
-              Privacy
-            </Link>
-            <Link href="/cookies" className="hover:text-foreground">
-              Cookies
-            </Link>
-          </p>
-        </div>
+          ))}
+        </p>
       </div>
     </footer>
   );

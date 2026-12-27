@@ -16,7 +16,7 @@ export default function CookiesPage() {
         <h2>What&apos;s stored in your browser</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-foreground">
+            <thead className="border-b border-border">
               <tr>
                 <th className="py-2 pr-4 font-semibold">Name</th>
                 <th className="py-2 pr-4 font-semibold">Type</th>

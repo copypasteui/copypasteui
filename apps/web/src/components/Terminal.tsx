@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export default function Terminal({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
     <div
-      className={`min-w-0 overflow-hidden rounded-lg border border-foreground bg-[#141412] font-mono text-[13px] leading-relaxed text-[#e9e6da] ${className}`}
+      className={`min-w-0 overflow-hidden rounded-lg border border-border bg-[#161616] font-mono text-[13px] leading-relaxed text-[#ededed] ${className}`}
     >
       <p className="border-b border-white/10 px-4 py-2.5 text-xs text-white/50">{title}</p>
       <div className="space-y-3 overflow-x-auto p-4 sm:p-5">{children}</div>

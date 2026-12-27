@@ -43,13 +43,16 @@ const rules: [string, string][] = [
 ];
 
 const Code = ({ children }: { children: string }) => (
-  <pre className="mt-4 overflow-x-auto rounded-lg border border-foreground bg-[#141412] p-5 font-mono text-[13px] leading-relaxed text-[#e9e6da]">
+  <pre
+    tabIndex={0}
+    className="mt-4 overflow-x-auto rounded-lg border border-border bg-[#161616] p-5 font-mono text-[13px] leading-relaxed text-[#ededed]"
+  >
     {children}
   </pre>
 );
 
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
-  <h2 id={id} className="mt-16 scroll-mt-24 font-display text-3xl font-extrabold tracking-tight">
+  <h2 id={id} className="mt-16 scroll-mt-24 section-title">
     {children}
   </h2>
 );
@@ -58,10 +61,8 @@ export default function ContributePage() {
   const covered = industries.map((g) => ({ name: g.name, count: g.slugs.filter((s) => templates.some((t) => t.slug === s)).length }));
   return (
     <main className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Contribute</p>
-      <h1 className="mt-5 font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
-        The most useful thing you can add is <span className="highlight">a new trade</span>.
-      </h1>
+      <p className="text-sm text-muted-foreground">Contribute</p>
+      <h1 className="mt-5 page-title">The most useful thing you can add is a new trade.</h1>
       <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
         Everything lives in one GitHub repository. Open a pull request, CI checks it, and once merged it appears on the site and in
         everyone&apos;s editor on the next deploy, credited to you.
@@ -92,7 +93,7 @@ export default function ContributePage() {
             key={c.title}
             href={c.href}
             {...(c.href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            className="flex flex-col rounded-lg border border-foreground bg-card p-5 text-card-foreground shadow-[4px_4px_0_var(--foreground)] transition hover:-translate-y-0.5"
+            className="flex flex-col rounded-lg border border-border bg-card p-5 text-card-foreground transition"
           >
             <span className="font-display text-lg font-bold">{c.title}</span>
             <span className="mt-2 text-sm text-muted-foreground">{c.body}</span>
@@ -142,7 +143,7 @@ export default function ContributePage() {
         (utility pages, back-office screens) to tell the AI how to wire them up.
       </p>
 
-      <h3 className="mt-10 font-display text-xl font-bold">Rules</h3>
+      <h3 className="mt-10 text-xl font-semibold tracking-tight">Rules</h3>
       <dl className="mt-4 divide-y divide-border border-y border-border">
         {rules.map(([t, d]) => (
           <div key={t} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
@@ -156,7 +157,7 @@ export default function ContributePage() {
         <code>{"// design-ok: glow-blob — the aurora is the effect"}</code>.
       </p>
 
-      <h3 className="mt-10 font-display text-xl font-bold">Check it locally</h3>
+      <h3 className="mt-10 text-xl font-semibold tracking-tight">Check it locally</h3>
       <Code>{`npm install
 npm run registry:validate   # the same checks as CI
 npm run check:design        # the "looks made by a person" report
@@ -177,7 +178,7 @@ npm run dev                 # preview at http://localhost:3000/components`}</Cod
         Recipes set up the back office on one backend. Each follows the shared data model and access table, creates the first owner and
         protects <code>/admin</code> on the server. CI rejects one that doesn&apos;t. Appwrite, Xano, Directus or a builder we don&apos;t
         cover would all be welcome.{" "}
-        <Link href="/components/admin#backend" className="font-semibold text-foreground hover:highlight">
+        <Link href="/components/admin#backend" className="font-semibold text-foreground text-link">
           See the current recipes →
         </Link>
       </p>
@@ -193,7 +194,7 @@ npm run dev                 # preview at http://localhost:3000/components`}</Cod
         href={`${githubUrl}/blob/main/CONTRIBUTING.md`}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-12 inline-flex items-center gap-2 rounded-md border border-foreground bg-foreground px-5 py-3 font-semibold text-background shadow-[0_3px_0_var(--accent)] transition active:translate-y-0.5 active:shadow-none"
+        className="mt-12 inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-semibold text-accent-foreground transition"
       >
         Read the full guide on GitHub <ArrowRight className="size-4" />
       </a>
