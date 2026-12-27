@@ -140,11 +140,14 @@ describe("smoke", { concurrency: 2 }, () => {
   });
 
   test("light/dark: the choice applies and survives a reload", async () => {
-    const { page, close } = await open("/");
+    const { page, close } = await open("/templates");
     await page.getByRole("button", { name: "Switch to dark colours" }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(18, 18, 16)");
+    // The homepage has its own quieter palette and keeps the switch in the footer.
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(16, 16, 16)");
     await page.getByRole("radio", { name: "System" }).first().click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme ?? null), null);
     await close();

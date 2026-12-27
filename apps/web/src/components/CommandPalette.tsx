@@ -76,16 +76,20 @@ export default function CommandPalette() {
     setQuery("");
     setActive(0);
     requestAnimationFrame(() => input.current?.focus());
-    if (!items)
-      fetch("/search.json")
-        .then((r) => r.json())
-        .then(setItems)
-        .catch(() => setItems([]));
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = overflow;
     };
+  }, [open]);
+
+  // Separate from the reset above, so the list arriving doesn't clear what's already been typed.
+  useEffect(() => {
+    if (!open || items) return;
+    fetch("/search.json")
+      .then((r) => r.json())
+      .then(setItems)
+      .catch(() => setItems([]));
   }, [open, items]);
 
   const groups = useMemo(() => {
@@ -169,6 +173,7 @@ export default function CommandPalette() {
             role="dialog"
             aria-modal="true"
             aria-label="Search CopyPasteUI"
+            data-search-panel
             onMouseDown={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
             className="flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-foreground bg-card text-card-foreground shadow-[6px_6px_0_var(--foreground)]"
