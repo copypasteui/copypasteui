@@ -5,7 +5,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 /*
  * Liquid metal blobs, raymarched in a WebGL fragment shader: five spheres blended with a smooth minimum, so they
  * merge and split as they move. The "environment" they reflect is a gradient of your primary and accent, and one
- * blob follows the cursor. Falls back to a still gradient without WebGL; pauses off-screen.
+ * blob follows the cursor. It times itself on the first frames and draws as sharply as the device can keep smooth.
+ * Falls back to a still gradient without WebGL; pauses off-screen.
  */
 const VERT = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 const FRAG = `
@@ -84,12 +85,25 @@ function Blobs() {
     const target = [0.6, -0.3];
     let raf = 0;
     let visible = true;
+    // Pixels drawn per CSS pixel. Starts low, then tune() raises it once it knows what a frame costs here.
+    const sharpest = Math.min(window.devicePixelRatio || 1, 1.5);
+    let scale = reduce ? Math.min(sharpest, 1) : 0.4;
+    let frames = 0;
+    let cost = Infinity;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cv.width = cv.clientWidth * dpr;
-      cv.height = cv.clientHeight * dpr;
+      cv.width = Math.max(1, cv.clientWidth * scale);
+      cv.height = Math.max(1, cv.clientHeight * scale);
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform2f(uRes, cv.width, cv.height);
+    };
+    // Reading a pixel back waits for the GPU, so the time is the real cost of a frame. The first frame compiles the
+    // shader, so it doesn't count. Cost grows with the area: aim for 10 ms a frame.
+    const tune = (started: number) => {
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      if (frames > 1) cost = Math.min(cost, performance.now() - started);
+      if (frames < 5) return;
+      scale = Math.min(sharpest, Math.max(0.25, scale * Math.sqrt(10 / Math.max(cost, 0.1))));
+      resize();
     };
     const onMove = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect();
@@ -97,11 +111,13 @@ function Blobs() {
       target[1] = -((e.clientY - r.top) / r.height - 0.5) * 2;
     };
     const draw = (now: number) => {
+      const started = performance.now();
       mouse[0]! += (target[0]! - mouse[0]!) * 0.06;
       mouse[1]! += (target[1]! - mouse[1]!) * 0.06;
       gl.uniform1f(uT, reduce ? 3 : now / 1000);
       gl.uniform2f(uMouse, mouse[0]!, mouse[1]!);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!reduce && ++frames <= 5) tune(started);
       if (!reduce && visible) raf = requestAnimationFrame(draw);
     };
     resize();

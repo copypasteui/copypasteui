@@ -49,11 +49,12 @@ export default function SpruceQuote() {
                 type="button"
                 onClick={() => setF(i)}
                 aria-pressed={f === i}
-                className={`relative rounded-full px-5 py-2.5 text-sm font-semibold ${f === i ? "text-primary-foreground" : "text-muted-foreground"}`}
+                className={`relative rounded-full px-4 py-2.5 text-sm font-semibold sm:px-5 ${f === i ? "text-primary-foreground" : "text-muted-foreground"}`}
               >
                 {f === i && <motion.span layoutId="spruce-f" className="absolute inset-0 rounded-full bg-primary" />}
-                <span className="relative">
-                  {x.label} · £{x.rate}/hr
+                <span className="relative flex flex-col sm:flex-row sm:gap-1.5">
+                  <span>{x.label}</span>
+                  <span>£{x.rate}/hr</span>
                 </span>
               </button>
             ))}
