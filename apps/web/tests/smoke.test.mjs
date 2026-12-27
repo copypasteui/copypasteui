@@ -25,15 +25,21 @@ after(async () => {
   server?.close();
 });
 
+const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+
+/** Loaded, and quiet if it gets there soon. The tests check what's on the page, so a busy network isn't a failure. */
+const settle = (page) => page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+
 /** A fresh page that records console errors and failed same-site requests. */
 async function open(urlPath, { clipboard = false, colorScheme = "light" } = {}) {
   const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme });
   if (clipboard) await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   // Pictures and fonts come from other hosts (cdn.copypasteui.dev, Unsplash, Google Fonts). check-images tests the
-  // pictures; here they're blocked, so one slow answer out of a hundred can't hold up "networkidle" and fail a test.
+  // pictures; here each is a stand-in, so no test depends on another site. Not blocked: a card whose picture fails shows
+  // a live preview instead, and a page of those is slow enough to time out.
   await context.route(
     (url) => /^https?:$/.test(url.protocol) && url.origin !== BASE,
-    (route) => route.abort(),
+    (route) => (route.request().resourceType() === "image" ? route.fulfill({ contentType: "image/png", body: PIXEL }) : route.abort()),
   );
   const page = await context.newPage();
   const errors = [];
@@ -45,7 +51,8 @@ async function open(urlPath, { clipboard = false, colorScheme = "light" } = {}) 
     "requestfailed",
     (r) => r.url().startsWith(BASE) && r.failure()?.errorText !== "net::ERR_ABORTED" && errors.push(`failed: ${r.url()}`),
   );
-  await page.goto(`${BASE}${urlPath}`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}${urlPath}`);
+  await settle(page);
   return { page, errors, close: () => context.close() };
 }
 const clipboardText = (page) => page.evaluate(() => navigator.clipboard.readText());
@@ -100,8 +107,10 @@ describe("smoke", { concurrency: 2 }, () => {
     for (let i = 0; i < 30 && (await primary()) !== sunset.light.primary; i++) await page.waitForTimeout(100);
     assert.equal(await primary(), sunset.light.primary, "the preview uses the picked theme");
     await page.getByRole("radio", { name: /Mobile width/ }).click();
-    await page.waitForTimeout(500);
-    const width = (await page.locator("iframe[title='Section preview']").boundingBox()).width;
+    // The width animates, so give it as long as a busy machine needs.
+    const boxWidth = async () => (await page.locator("iframe[title='Section preview']").boundingBox()).width;
+    for (let i = 0; i < 50 && Math.abs((await boxWidth()) - 390) > 4; i++) await page.waitForTimeout(100);
+    const width = await boxWidth();
     assert.ok(Math.abs(width - 390) <= 4, `phone width is about 390px (got ${width})`);
     assert.deepEqual(errors, []);
     await close();
@@ -147,7 +156,8 @@ describe("smoke", { concurrency: 2 }, () => {
     const { page, close } = await open("/templates");
     await page.getByRole("radio", { name: "Dark" }).first().click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await settle(page);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(16, 16, 16)");
     await page.getByRole("radio", { name: "System" }).first().click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme ?? null), null);
