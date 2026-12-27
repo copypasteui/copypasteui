@@ -95,7 +95,11 @@ async function worker() {
       for (let i = 0; i < n; i++) {
         const c = controls.nth(i);
         if (!(await c.isVisible().catch(() => false))) continue;
-        if (await c.evaluate((el) => !!el.closest("a[href]:not([href^='#'])"))) continue;
+        // A click can swap the controls (a quiz moving to its next question), so this one may be gone by now: skip it.
+        const inLink = await c
+          .evaluate((el) => !!el.closest("a[href]:not([href^='#'])"), null, { timeout: CLICK_TIMEOUT })
+          .catch(() => true);
+        if (inLink) continue;
         // Constantly animated controls never settle, so fall back to a plain click at their centre.
         await c
           .click({ timeout: CLICK_TIMEOUT })
