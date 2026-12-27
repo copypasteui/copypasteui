@@ -29,10 +29,14 @@ after(async () => {
 async function open(urlPath, { clipboard = false, colorScheme = "light" } = {}) {
   const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme });
   if (clipboard) await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+  // Pictures and fonts come from other hosts (cdn.copypasteui.dev, Unsplash, Google Fonts). check-images tests the
+  // pictures; here they're blocked, so one slow answer out of a hundred can't hold up "networkidle" and fail a test.
+  await context.route(
+    (url) => /^https?:$/.test(url.protocol) && url.origin !== BASE,
+    (route) => route.abort(),
+  );
   const page = await context.newPage();
   const errors = [];
-  // Preview images are links to other hosts (cdn.copypasteui.dev, contributors' own); check-images tests those, so a
-  // picture that fails to load from elsewhere isn't a site error here.
   const offsite = (m) => m.text().startsWith("Failed to load resource") && !m.location().url.startsWith(BASE);
   page.on("console", (m) => m.type() === "error" && !offsite(m) && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
