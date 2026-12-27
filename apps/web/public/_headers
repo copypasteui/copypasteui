@@ -1,12 +1,22 @@
 # Response headers for Cloudflare (Workers static assets) and Netlify.
-# Template and section previews run in a sandboxed iframe (an opaque origin), so the site's files, including its
-# self-hosted fonts, must be loadable from any origin. Everything here is public; nothing uses cookies or credentials.
-# scripts/serve.mjs does the same locally, so the tests run against what the live site sends.
+# scripts/serve.mjs sends these locally too, so the tests run against what the live site sends.
+# Template and section previews run sandboxed (an opaque origin), so the site's files, including its self-hosted
+# fonts, must be loadable from any origin. Everything here is public; nothing uses cookies or credentials.
+# Images may come from any https host because contributors host their own card images. The pages are static, so Next's
+# inline scripts can't carry a nonce and need 'unsafe-inline'; text can still never be run as code (no 'unsafe-eval').
 /*
   Access-Control-Allow-Origin: *
+  Strict-Transport-Security: max-age=15552000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://cloudflareinsights.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Previews (inside cards and the template and section pages) aren't visits. Cloudflare's automatic Web Analytics
 # setup doesn't add its script to responses marked no-transform, so only real pages are counted. The rest is
 # Cloudflare's default for static files.
+# They also run contributors' code, so they get a second, stricter policy on top of the one above: sandboxed even when
+# opened in their own tab, and able to reach only this site, Unsplash photos and Google Fonts.
 /preview/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Content-Security-Policy: sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'

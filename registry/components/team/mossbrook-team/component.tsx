@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { RefreshCw } from "lucide-react";
 
@@ -43,12 +43,20 @@ const team = [
 
 function Card({ t, i }: { t: (typeof team)[number]; i: number }) {
   const [flip, setFlip] = useState(false);
+  // A mouse flips the card by hovering. A tap or the keyboard toggles it: a tap also counts as hovering, so without
+  // telling them apart the card would flip and flip straight back.
+  const hovering = useRef(false);
+  const hover = (pointer: string, over: boolean) => {
+    if (pointer !== "mouse") return;
+    hovering.current = over;
+    setFlip(over);
+  };
   return (
     <motion.button
       type="button"
-      onClick={() => setFlip((f) => !f)}
-      onMouseEnter={() => setFlip(true)}
-      onMouseLeave={() => setFlip(false)}
+      onClick={() => !hovering.current && setFlip((f) => !f)}
+      onPointerEnter={(e) => hover(e.pointerType, true)}
+      onPointerLeave={(e) => hover(e.pointerType, false)}
       initial={{ opacity: 0, scale: 0.94 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}

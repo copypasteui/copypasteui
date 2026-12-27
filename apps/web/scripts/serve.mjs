@@ -18,20 +18,47 @@ const types = {
   ".png": "image/png",
 };
 
+/** Reads a Cloudflare `_headers` file: a path (`*` matches anything), then its indented `Name: value` lines. */
+export function parseHeaders(text) {
+  const rules = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim() || line.trim().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      const pattern = line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+      rules.push({ path: new RegExp(`^${pattern.replace(/\*/g, ".*")}$`), headers: [] });
+    } else {
+      const at = line.indexOf(":");
+      rules.at(-1).headers.push([line.slice(0, at).trim().toLowerCase(), line.slice(at + 1).trim()]);
+    }
+  }
+  return rules;
+}
+
+/** Every rule that matches applies. Like Cloudflare, a header set by two rules is sent with both values. */
+function headersFor(rules, pathname) {
+  const out = {};
+  for (const rule of rules)
+    if (rule.path.test(pathname)) for (const [name, value] of rule.headers) out[name] = out[name] ? `${out[name]}, ${value}` : value;
+  return out;
+}
+
 export function serveStatic(rootDir, port) {
   const root = path.resolve(rootDir);
+  const headersFile = path.join(root, "_headers");
+  // The live site's own headers, so the tests run against the same security policy visitors get.
+  const rules = fs.existsSync(headersFile) ? parseHeaders(fs.readFileSync(headersFile, "utf8")) : [];
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
     const base = path.join(root, path.normalize(url).replace(/^(\.\.[/\\])+/, ""));
     const file = [base, `${base}.html`, path.join(base, "index.html")].find(
       (f) => f.startsWith(root) && fs.existsSync(f) && fs.statSync(f).isFile(),
     );
+    const headers = headersFor(rules, url);
     if (!file) {
-      res.writeHead(404, { "content-type": "text/html" });
+      res.writeHead(404, { ...headers, "content-type": "text/html" });
       return fs.createReadStream(path.join(root, "404.html")).pipe(res);
     }
-    // Like the live site (public/_headers): any origin may load files, which sandboxed previews need for the fonts.
-    res.writeHead(200, { "content-type": types[path.extname(file)] ?? "application/octet-stream", "access-control-allow-origin": "*" });
+    res.writeHead(200, { ...headers, "content-type": types[path.extname(file)] ?? "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(port, () => resolve(server)));

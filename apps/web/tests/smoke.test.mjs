@@ -154,6 +154,36 @@ describe("smoke", { concurrency: 2 }, () => {
     await close();
   });
 
+  test("a preview can't reach the site or the network, even in its own tab", async () => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${BASE}/preview/admin-sign-in`);
+    await page.locator("main").waitFor();
+    const reached = await page.evaluate(async () => {
+      const attempts = { storage: () => localStorage.length, network: () => fetch("https://example.com/", { mode: "no-cors" }) };
+      const out = [];
+      for (const [name, attempt] of Object.entries(attempts))
+        try {
+          await attempt();
+          out.push(name);
+        } catch {
+          // Blocked, as it should be.
+        }
+      return { out, origin: self.origin };
+    });
+    assert.deepEqual(reached, { out: [], origin: "null" });
+    await context.close();
+  });
+
+  test("the live preview is sandboxed", async () => {
+    const { page, errors, close } = await open("/components/pricing/toggle-tier-pricing");
+    const frame = page.locator('iframe[title="Section preview"]');
+    assert.equal(await frame.getAttribute("sandbox"), "allow-scripts");
+    await page.frameLocator('iframe[title="Section preview"]').locator("main button").first().waitFor();
+    assert.deepEqual(errors, []);
+    await close();
+  });
+
   test("an unknown address shows the 404 page with suggestions", async () => {
     const { page, close } = await open("/templates/olea-restaurnt");
     assert.match(await page.locator("h1").innerText(), /./);

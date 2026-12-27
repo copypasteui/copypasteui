@@ -147,7 +147,8 @@ async function worker() {
   for (let c = queue.shift(); c; c = queue.shift()) {
     const [width, height] = VIEWPORTS[c.viewport];
     const url = `http://localhost:${PORT}/preview/${c.section}?theme=${c.palette}&mode=${c.mode}`;
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "no-preference" });
+    // bypassCSP: axe downloads the page's font stylesheets to read them, which the site's own policy blocks.
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "no-preference", bypassCSP: true });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));

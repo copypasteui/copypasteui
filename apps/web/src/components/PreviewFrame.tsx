@@ -13,8 +13,12 @@ const viewports = [
 ] as const;
 type Viewport = (typeof viewports)[number]["id"];
 
-// How long to wait for the preview to report it rendered before trying the fallback.
-const READY_TIMEOUT_MS = 4500;
+// How long to wait for the preview to say it has rendered before offering to open it in a tab instead.
+const READY_TIMEOUT_MS = 12_000;
+
+// Sections come from contributors, so a preview never runs outside the sandbox, however long it takes to load.
+// `next dev` rejects asset requests from sandboxed frames, so local development is the one exception.
+const SANDBOX = process.env.NODE_ENV === "development" ? undefined : "allow-scripts";
 
 export default function PreviewFrame({
   src,
@@ -35,11 +39,6 @@ export default function PreviewFrame({
   const [viewport, setViewport] = useState<Viewport>("desktop");
   const [initialSrc] = useState(() => `${src}?theme=${theme}&mode=light`);
   const [replay, setReplay] = useState(0);
-  // Previews run in a sandboxed, opaque-origin iframe. Some embedded browsers and privacy
-  // extensions refuse to load those; if the frame never reports "ready" we retry unsandboxed
-  // (no more exposure than the "open in new tab" link, which runs the same page top-level).
-  // `next dev` rejects asset requests from opaque-origin frames, so only sandbox built sites.
-  const [sandboxed, setSandboxed] = useState(process.env.NODE_ENV !== "development");
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [stageWidth, setStageWidth] = useState(0);
 
@@ -52,7 +51,7 @@ export default function PreviewFrame({
     sendTheme();
   }, [theme, mode]);
 
-  // Ready handshake + fallback.
+  // Ready handshake. A slow preview that reports in after the timeout still replaces the message.
   useEffect(() => {
     setStatus("loading");
     const onMessage = (e: MessageEvent) => {
@@ -61,21 +60,12 @@ export default function PreviewFrame({
       sendTheme();
     };
     window.addEventListener("message", onMessage);
-    const timer = setTimeout(() => {
-      setStatus((s) => {
-        if (s === "ready") return s;
-        if (sandboxed) {
-          setSandboxed(false);
-          return "loading";
-        }
-        return "failed";
-      });
-    }, READY_TIMEOUT_MS);
+    const timer = setTimeout(() => setStatus((s) => (s === "ready" ? s : "failed")), READY_TIMEOUT_MS);
     return () => {
       window.removeEventListener("message", onMessage);
       clearTimeout(timer);
     };
-  }, [replay, sandboxed]);
+  }, [replay]);
 
   // Track available width so device sizes that can't fit are disabled instead of silently ignored.
   useEffect(() => {
@@ -159,11 +149,11 @@ export default function PreviewFrame({
 
       <div ref={stage} className="relative flex justify-center bg-muted">
         <iframe
-          key={`${replay}-${sandboxed}`}
+          key={replay}
           ref={frame}
           src={initialSrc}
           title="Section preview"
-          sandbox={sandboxed ? "allow-scripts" : undefined}
+          sandbox={SANDBOX}
           onLoad={sendTheme}
           style={{ width, height }}
           className={`max-w-full bg-background transition-[width] duration-300 ${current.px ? "border-x border-border shadow-xl" : ""}`}
@@ -177,9 +167,9 @@ export default function PreviewFrame({
           <div className="absolute inset-0 grid place-items-center bg-muted p-6 text-center">
             <div className="max-w-sm">
               <AlertTriangle className="mx-auto size-8 text-muted-foreground" />
-              <p className="mt-3 font-semibold">This browser blocked the live preview</p>
+              <p className="mt-3 font-semibold">The live preview didn’t load</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Some embedded browsers and privacy extensions block preview frames. The section itself is fine.
+                Some embedded browsers and privacy extensions block preview frames. Open it in a new tab, or try again.
               </p>
               <div className="mt-5 flex justify-center gap-2">
                 <a

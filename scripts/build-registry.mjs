@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ADVICE, designTells } from "./design-lint.mjs";
+import { safetyProblems } from "./section-safety.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ONLY = process.argv.includes("--check");
@@ -74,6 +75,7 @@ export const COLOR_TOKENS = [
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COLOR_RE = /^(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|oklch\([^)]*\)|hsl\([^)]*\)|rgb\([^)]*\))$/;
+// Quick checks with a plain message for the usual mistakes. section-safety.mjs is the one that decides what is safe.
 const FORBIDDEN_CODE = [
   [/dangerouslySetInnerHTML/, "dangerouslySetInnerHTML is not allowed"],
   [/\beval\s*\(/, "eval() is not allowed"],
@@ -750,6 +752,7 @@ function loadComponents() {
       if (!/export\s+default\s+function\s+[A-Z]\w*/.test(code))
         fail(codeFile, "must have a named default export: export default function MyComponent()");
       for (const [re, msg] of FORBIDDEN_CODE) if (re.test(code)) fail(codeFile, msg);
+      for (const msg of safetyProblems(code, Object.keys(ALLOWED_DEPENDENCIES))) fail(codeFile, msg);
       checkMedia(codeFile, code);
       // An element clipped to nothing has no visible area, so the browser never reports it in view and a whileInView
       // reveal on that same element never runs: the content stays hidden. Leave a sliver, e.g. inset(0% 0% 99.5% 0%).

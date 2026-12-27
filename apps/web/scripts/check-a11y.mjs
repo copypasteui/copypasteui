@@ -58,7 +58,8 @@ const server = await serveStatic(OUT, PORT);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 // A tall viewport so scroll-triggered sections have played their entrance before axe looks, and reduced
 // motion so sections that honour it show their settled state rather than a frame mid-animation.
-const context = await browser.newContext({ viewport: { width: 1280, height: 3200 }, reducedMotion: "reduce" });
+// bypassCSP: axe downloads the page's font stylesheets to read them, which the site's own policy blocks.
+const context = await browser.newContext({ viewport: { width: 1280, height: 3200 }, reducedMotion: "reduce", bypassCSP: true });
 const results = [];
 const queue = [...jobs];
 let done = 0;
