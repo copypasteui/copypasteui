@@ -190,6 +190,9 @@ function checkImages(file, images, kind) {
     const type = IMAGE_FIELDS[kind][field];
     if (!type) fail(file, `images.${field} is not an image field (use ${Object.keys(IMAGE_FIELDS[kind]).join(", ")})`);
     else if (typeof value !== "string" || !/^https:\/\/[^/?#]+\/\S+$/.test(value)) fail(file, `images.${field} must be an https link`);
+    // "../", encoded dots and the like: the upload script turns these links into file paths.
+    else if (/[\\%]|\/\.{1,2}(\/|$)/.test(value.replace(/[?#].*$/, "")) || (type === "image" && value.includes("#")))
+      fail(file, `images.${field} must be a plain address, without "..", "%", "\\" or a "#" on a picture`);
     else if (!LINK_EXT[type].test(value.replace(/\?[^#]*/, "")))
       fail(
         file,

@@ -23,6 +23,10 @@ is empty. Keep it that way: fix the contrast rather than adding an entry. Themes
 (primary as text on every surface, primary-foreground at 90% on primary), and `check:design` gives advice on the two
 habits that break in other themes: accent as a text colour, and text faded below 90%.
 
+Look at a contributor's section in a build (`npm run build`, then `npm start -w apps/web`), not with `npm run dev`. The
+development server shows previews without the sandbox, so a section's code could reach the rest of the page. Never run
+`npm run images:upload` on a contributor's branch.
+
 ## 2. Then judge it
 
 Score each line 0–2. Merge at 9 or more out of 12 with no 0s; otherwise ask for changes and say which line.

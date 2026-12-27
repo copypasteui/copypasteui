@@ -4,6 +4,7 @@
 // offline. COPYPASTEUI_REGISTRY can point at another URL or at a local folder (e.g. a
 // contributor's checkout: <repo>/apps/web/public/r).
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -134,7 +135,7 @@ export class Registry {
   }
 
   private cacheFile(rel: string) {
-    const key = Buffer.from(this.source).toString("base64url").slice(0, 32);
+    const key = createHash("sha256").update(this.source).digest("hex").slice(0, 32);
     return path.join(this.cacheDir, key, rel);
   }
 
@@ -195,7 +196,9 @@ export class Registry {
     if (!(index[kind] as { slug: string }[]).some((x) => x.slug === slug)) return null;
     if (this.origin !== "snapshot") {
       try {
-        return (await this.fetchJson<T>(`${kind}/${slug}.json`)).data;
+        const { data } = await this.fetchJson<T>(`${kind}/${slug}.json`);
+        // The slug becomes part of a file name, so it has to be the one that was asked for.
+        if (data.slug === slug) return data;
       } catch {
         // fall through to the bundled snapshot
       }

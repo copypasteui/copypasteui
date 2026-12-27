@@ -1,6 +1,7 @@
 // Small-business helpers behind suggest_sections and fill_business_details.
 import fs from "node:fs";
 import path from "node:path";
+import { assertInside, readInside, writeInside } from "./files.js";
 import { rankTemplates } from "./match.js";
 import { searchComponents, type ComponentSummary, type Index } from "./registry.js";
 
@@ -136,9 +137,25 @@ const listFiles = (dir: string): string[] =>
     ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) return e.name === "node_modules" || e.name.startsWith(".") ? [] : listFiles(p);
-        return FILE_RE.test(e.name) ? [p] : [];
+        // Real files only: a link can point outside the project.
+        return e.isFile() && FILE_RE.test(e.name) ? [p] : [];
       })
     : [];
+
+/**
+ * A detail as it can safely go into source code, where it may land in a "string", an attribute or the page's text: curly
+ * quotes instead of straight ones, on one line. Characters that would become code are refused.
+ */
+function plainText(what: string, value: string): string {
+  const bad = value.match(/[<>{}`\\]|\*\//);
+  if (bad) throw new Error(`The ${what} can't contain ${bad[0]} because it would change the code: ${value}`);
+  return value
+    .replace(/\s+/g, " ")
+    .replace(/(^|[\s([])"/g, "$1“")
+    .replace(/"/g, "”")
+    .replace(/(^|[\s([“])'/g, "$1‘")
+    .replace(/'/g, "’");
+}
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -169,12 +186,21 @@ export function fillBusinessDetails(
     throw new Error("dir must stay inside projectDir");
   if (!fs.existsSync(root)) throw new Error(`No such folder: ${root}. Pass dir if the components live elsewhere.`);
 
+  assertInside(projectDir, root);
+
+  const name = details.name && plainText("name", details.name);
+  const phone = details.phone && plainText("phone number", details.phone);
+  const email = details.email && plainText("email", details.email);
+  // A pair that replaces plain words gets plain words; one that names code (href="#") is a deliberate code edit.
+  const pairs = Object.entries(opts.replace ?? {})
+    .filter(([from, to]) => from && to)
+    .map(([from, to]) => [from, /[<>{}`"\\=]/.test(from) ? to : plainText(`replacement for "${from}"`, to)] as const);
   const telDigits = details.phone ? `tel:${details.phone.replace(/[^\d+]/g, "")}` : null;
   const files: FillChange[] = [];
   const review: FillResult["review"] = [];
 
   for (const file of listFiles(root)) {
-    let src = fs.readFileSync(file, "utf8");
+    let src = readInside(projectDir, file);
     const changes: FillChange["changes"] = [];
     const swap = (re: RegExp, to: string, label?: string) => {
       src = src.replace(re, (m: string, ...rest: unknown[]) => {
@@ -189,11 +215,11 @@ export function fillBusinessDetails(
       });
     };
 
-    for (const [from, to] of Object.entries(opts.replace ?? {})) if (from && to) swap(new RegExp(escape(from), "g"), to);
-    if (details.name) for (const brand of brandsIn(file, index)) swap(new RegExp(`\\b${escape(brand)}\\b`, "g"), details.name);
+    for (const [from, to] of pairs) swap(new RegExp(escape(from), "g"), to);
+    if (name) for (const brand of brandsIn(file, index)) swap(new RegExp(`\\b${escape(brand)}\\b`, "g"), name);
     if (telDigits) swap(TEL_RE, telDigits);
-    if (details.phone) swap(PHONE_RE, details.phone);
-    if (details.email) swap(EMAIL_RE, details.email);
+    if (phone) swap(PHONE_RE, phone);
+    if (email) swap(EMAIL_RE, email);
 
     src.split("\n").forEach((line, i) => {
       for (const r of REVIEW)
@@ -202,13 +228,13 @@ export function fillBusinessDetails(
     });
     if (changes.length) {
       files.push({ file: path.relative(projectDir, file), changes });
-      if (opts.apply) fs.writeFileSync(file, src);
+      if (opts.apply) writeInside(projectDir, file, src);
     }
   }
 
   if (opts.apply) {
     const saved = Object.fromEntries(Object.entries(details).filter(([, v]) => v));
-    fs.writeFileSync(path.join(projectDir, "copypasteui.business.json"), `${JSON.stringify(saved, null, 2)}\n`);
+    writeInside(projectDir, path.join(projectDir, "copypasteui.business.json"), `${JSON.stringify(saved, null, 2)}\n`);
   }
   return { applied: Boolean(opts.apply), files, review: review.slice(0, 60) };
 }

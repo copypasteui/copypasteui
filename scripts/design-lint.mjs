@@ -114,7 +114,7 @@ export function designTells(source) {
   if (/\bimport\s*\{[^}]*\bSparkles\b[^}]*\}\s*from\s*["']lucide-react["']/.test(code)) hit("sparkles-icon", "Sparkles");
   // Contrast habits, checked per JSX element so icons and hidden decorations are left alone.
   const TEXT_TAGS = /^(p|span|a|li|dt|dd|blockquote|h[1-6]|em|strong|small|label|button|motion\.(p|span|li|a|h[1-6]))$/;
-  for (const m of code.matchAll(/<([A-Za-z][\w.]*)\s((?:[^<>]|\{[^{}]*\})*?)>/g)) {
+  for (const m of code.matchAll(/<([A-Za-z][\w.]*)\s((?:[^<>]|\{[^{}<>]*[<>][^{}]*\})*?)>/g)) {
     const [tag, attrs] = [m[1], m[2]];
     if (/aria-hidden/.test(attrs) || !TEXT_TAGS.test(tag)) continue;
     const cls = attrs.match(/className=(?:"([^"]*)"|\{`([^`]*)`\})/);

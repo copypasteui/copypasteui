@@ -160,6 +160,13 @@ describe("sections: meta rules", () => {
   rejects("licence must be known", { license: "GPL-3.0" }, /license must be one of PolyForm-Shield-1\.0\.0, MIT/);
   rejects("a thumbnail link is required", { images: undefined }, /images\.thumbnail is required/);
   rejects("image links are https", { images: { thumbnail: "http://cdn.example/a.jpg" } }, /images\.thumbnail must be an https link/);
+  for (const link of [
+    "https://cdn.copypasteui.dev/../../../../private/id_rsa#x.jpg",
+    "https://cdn.copypasteui.dev/thumbs/../../secret.jpg",
+    "https://cdn.copypasteui.dev/%2e%2e/secret.jpg",
+    "https://cdn.example/a.txt#x.jpg",
+  ])
+    rejects(`image links are plain addresses: ${link}`, { images: { thumbnail: link } }, /images\.thumbnail must be a plain address/);
   rejects("thumbnails are pictures", { images: { thumbnail: "https://cdn.example/a.gif" } }, /must link to a \.jpg, \.png or \.webp file/);
   rejects(
     "previews are videos",

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { assertInside, writeInside } from "./files.js";
 import type { Component, Theme } from "./registry.js";
 
 export type InstallResult = {
@@ -29,12 +30,12 @@ export function installComponent(
   const written: string[] = [];
   const skipped: string[] = [];
   const write = (file: string, content: string) => {
+    assertInside(projectDir, file);
     if (fs.existsSync(file) && !opts.overwrite) {
       skipped.push(file);
       return;
     }
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, content);
+    writeInside(projectDir, file, content);
     written.push(file);
   };
 

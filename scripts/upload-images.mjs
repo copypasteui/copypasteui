@@ -12,10 +12,10 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { CDN, cdnFile } from "./cdn-files.mjs";
 import { homeImages } from "./home-images.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CDN = "https://cdn.copypasteui.dev/";
 const BUCKET = "copypasteui";
 const WRANGLER = "wrangler@4.148.0";
 const CONCURRENCY = 6;
@@ -23,8 +23,6 @@ const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const force = args.includes("--force");
 const only = args.find((a) => !a.startsWith("--")) ?? "";
-// Where a CDN path comes from when it isn't under apps/web/public/.
-const SOURCES = { "og/site.png": "brand/social/og-default-1200x630.png" };
 const TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -64,11 +62,14 @@ if (site) urls.add(site);
 homeImages.forEach((u) => urls.add(u));
 
 const files = [...urls]
-  .map((u) => u.replace(/#.*$/, ""))
   .filter((u) => u.startsWith(CDN) && u.includes(only))
-  .map((url) => {
-    const key = url.slice(CDN.length);
-    return { url, key, file: path.join(ROOT, SOURCES[key] ?? path.join("apps/web/public", key)) };
+  .map((u) => {
+    try {
+      return cdnFile(ROOT, u);
+    } catch (err) {
+      console.error(`Nothing uploaded: ${err.message}`);
+      process.exit(1);
+    }
   });
 const missingLocally = files.filter((f) => !fs.existsSync(f.file));
 if (missingLocally.length) {

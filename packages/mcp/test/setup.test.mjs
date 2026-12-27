@@ -70,6 +70,16 @@ test("running it twice leaves one entry", () => {
   assert.deepEqual(Object.keys(read(".cursor", "mcp.json").mcpServers), ["copypasteui"]);
 });
 
+test("running it twice keeps the backup of the original file", () => {
+  const before = { mcpServers: { other: { command: "other-mcp" } } };
+  write(at(".cursor", "mcp.json"), before);
+  write(at(".codex", "config.toml"), 'model = "o3"\n');
+  run({ clients: ["cursor", "codex"] });
+  run({ clients: ["cursor", "codex"] });
+  assert.deepEqual(read(".cursor", "mcp.json.copypasteui.backup"), before);
+  assert.equal(fs.readFileSync(at(".codex", "config.toml.copypasteui.backup"), "utf8"), 'model = "o3"\n');
+});
+
 test("refuses a config it can't parse instead of overwriting it", () => {
   const text = '{\n  // my servers\n  "mcpServers": {}\n}\n';
   write(at(".cursor", "mcp.json"), text);

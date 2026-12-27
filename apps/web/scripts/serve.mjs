@@ -48,10 +48,15 @@ export function serveStatic(rootDir, port) {
   // The live site's own headers, so the tests run against the same security policy visitors get.
   const rules = fs.existsSync(headersFile) ? parseHeaders(fs.readFileSync(headersFile, "utf8")) : [];
   const server = http.createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    let url;
+    try {
+      url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    } catch {
+      return res.writeHead(400).end();
+    }
     const base = path.join(root, path.normalize(url).replace(/^(\.\.[/\\])+/, ""));
     const file = [base, `${base}.html`, path.join(base, "index.html")].find(
-      (f) => f.startsWith(root) && fs.existsSync(f) && fs.statSync(f).isFile(),
+      (f) => f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile(),
     );
     const headers = headersFor(rules, url);
     if (!file) {
@@ -61,7 +66,7 @@ export function serveStatic(rootDir, port) {
     res.writeHead(200, { ...headers, "content-type": types[path.extname(file)] ?? "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
   });
-  return new Promise((resolve) => server.listen(port, () => resolve(server)));
+  return new Promise((resolve) => server.listen(port, "localhost", () => resolve(server)));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

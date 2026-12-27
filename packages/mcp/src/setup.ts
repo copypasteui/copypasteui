@@ -22,8 +22,10 @@ const appSupport = (...p: string[]) =>
       ? path.join(process.env.APPDATA ?? path.join(home, "AppData", "Roaming"), ...p)
       : path.join(home, ".config", ...p);
 
-function backup(file: string) {
-  if (fs.existsSync(file)) fs.copyFileSync(file, `${file}.copypasteui.backup`);
+/** Keeps the file as it was before CopyPasteUI: running setup again doesn't replace that copy with an edited one. */
+function backup(file: string, alreadySetUp: boolean) {
+  if (fs.existsSync(file) && !(alreadySetUp && fs.existsSync(`${file}.copypasteui.backup`)))
+    fs.copyFileSync(file, `${file}.copypasteui.backup`);
 }
 
 function jsonAction(file: string, key: "mcpServers" | "servers", entry: Record<string, unknown>): Action {
@@ -42,9 +44,9 @@ function jsonAction(file: string, key: "mcpServers" | "servers", entry: Record<s
         }
       }
       const servers = (config[key] ?? {}) as Record<string, unknown>;
+      backup(file, SERVER_NAME in servers);
       servers[SERVER_NAME] = entry;
       config[key] = servers;
-      backup(file);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
     },
@@ -140,7 +142,7 @@ const CLIENTS: Client[] = [
           apply() {
             const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
             const stripped = current.replace(new RegExp(`\\n?\\[mcp_servers\\.${SERVER_NAME}\\][\\s\\S]*?(?=\\n\\[|$)`), "");
-            backup(file);
+            backup(file, stripped !== current);
             fs.mkdirSync(path.dirname(file), { recursive: true });
             fs.writeFileSync(file, stripped.trimEnd() + "\n" + block);
           },
