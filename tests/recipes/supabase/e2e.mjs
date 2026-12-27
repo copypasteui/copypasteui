@@ -58,7 +58,7 @@ try {
   });
 } finally {
   await b.close();
-  app.stop();
+  await app.stop();
   await db.end();
 }
 summary("Supabase end to end");

@@ -11,9 +11,11 @@ End-to-end tests for the back-office backend recipes in `registry/recipes/`. The
 No accounts or sign-ins: Supabase runs locally, Firebase uses a `demo-` project the emulators accept offline.
 
 ```bash
-cd tests/recipes && npm install
+cd tests/recipes && npm install && npx playwright-core install chromium
 cd supabase && supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta && cd ..
 npm test
 ```
+
+GitHub runs both (`.github/workflows/recipes.yml`) when a recipe, one of these screens or a test changes.
 
 Not covered yet: Firebase server-side session cookies, and the Convex, Postgres, PocketBase and Cloudflare recipes.

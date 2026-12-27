@@ -1,0 +1,63 @@
+name: Recipe tests
+
+# The backend recipes, run end to end against local Supabase and Firebase emulators: no accounts, no secrets.
+# Only when a recipe, a screen the tests drive or the tests themselves change. See tests/recipes/README.md.
+on:
+  pull_request:
+    paths: &paths
+      - registry/recipes/**
+      - registry/components/admin/admin-sign-in/**
+      - registry/components/admin/admin-bookings/**
+      - tests/recipes/**
+      - .github/workflows/recipes.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recipes-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tests/recipes
+
+jobs:
+  supabase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/recipes/package-lock.json
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Start Supabase
+        working-directory: tests/recipes/supabase
+        run: supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
+      - run: npm run test:supabase
+
+  firebase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/recipes/package-lock.json
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Run the tests with the runner's own Java 21
+        run: JAVA_HOME="$JAVA_HOME_21_X64" npm run test:firebase

@@ -70,7 +70,7 @@ try {
   });
 } finally {
   await b.close();
-  app.stop();
+  await app.stop();
   await env.cleanup();
 }
 summary("Firebase end to end");
