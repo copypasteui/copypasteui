@@ -43,7 +43,7 @@ for (const who of ["owner", "manager", "staff", "stranger"]) {
 }
 const db = new pg.Client({ connectionString: dbUrl });
 await db.connect();
-await db.query(ownerSql.replace("owner@example.com", "owner@example.com"));
+await db.query(ownerSql);
 await db.end();
 
 const signedIn = async (who) => {
