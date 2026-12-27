@@ -87,7 +87,7 @@ function Blobs() {
     let visible = true;
     // Pixels drawn per CSS pixel. Starts low, then tune() raises it once it knows what a frame costs here.
     const sharpest = Math.min(window.devicePixelRatio || 1, 1.5);
-    let scale = reduce ? Math.min(sharpest, 1) : 0.4;
+    let scale = reduce ? 0.1 : 0.4;
     let frames = 0;
     let cost = Infinity;
     const resize = () => {
@@ -97,12 +97,12 @@ function Blobs() {
       gl.uniform2f(uRes, cv.width, cv.height);
     };
     // Reading a pixel back waits for the GPU, so the time is the real cost of a frame. The first frame compiles the
-    // shader, so it doesn't count. Cost grows with the area: aim for 10 ms a frame.
+    // shader, so it doesn't count. Cost grows with the area: aim for 10 ms a frame, or 80 ms for a single still one.
     const tune = (started: number) => {
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       if (frames > 1) cost = Math.min(cost, performance.now() - started);
       if (frames < 5) return;
-      scale = Math.min(sharpest, Math.max(0.25, scale * Math.sqrt(10 / Math.max(cost, 0.1))));
+      scale = Math.min(sharpest, Math.max(0.25, scale * Math.sqrt((reduce ? 80 : 10) / Math.max(cost, 0.1))));
       resize();
     };
     const onMove = (e: PointerEvent) => {
@@ -117,20 +117,21 @@ function Blobs() {
       gl.uniform1f(uT, reduce ? 3 : now / 1000);
       gl.uniform2f(uMouse, mouse[0]!, mouse[1]!);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!reduce && ++frames <= 5) tune(started);
-      if (!reduce && visible) raf = requestAnimationFrame(draw);
+      if (++frames <= 5) tune(started);
+      // With reduced motion the picture never moves: it stops after the frame that follows the timing.
+      if (visible && (!reduce || frames <= 5)) raf = requestAnimationFrame(draw);
     };
     resize();
     draw(0);
     const ro = new ResizeObserver(() => {
       resize();
-      if (reduce) draw(0);
+      if (reduce && frames > 5) draw(0);
     });
     ro.observe(cv);
     const io = new IntersectionObserver(([e]) => {
       visible = Boolean(e?.isIntersecting);
       cancelAnimationFrame(raf);
-      if (visible && !reduce) raf = requestAnimationFrame(draw);
+      if (visible && (!reduce || frames <= 5)) raf = requestAnimationFrame(draw);
     });
     io.observe(cv);
     window.addEventListener("pointermove", onMove);
