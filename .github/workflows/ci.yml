@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # playwright 1.54.1 has no browsers for 26.04; move both together
     # Built the same way as the live site, so the deploy can publish exactly what was checked.
     env:
       COPYPASTEUI_SITE_URL: ${{ vars.COPYPASTEUI_SITE_URL || 'https://copypasteui.dev' }}
@@ -82,7 +82,7 @@ jobs:
   # About 25 minutes, so it runs on pull requests, weekly and on demand rather than on every push to main.
   sections:
     if: github.event_name != 'push' && github.event_name != 'merge_group'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -117,7 +117,7 @@ jobs:
   # wrap, controls covered by other controls. About half an hour, so it runs alongside the section checks.
   layout:
     if: github.event_name != 'push' && github.event_name != 'merge_group'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
