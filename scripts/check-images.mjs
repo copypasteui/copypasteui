@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { homeImages } from "./home-images.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY = path.join(ROOT, "registry");
@@ -22,6 +23,7 @@ const RULES = {
   thumbnail: { kind: "image", maxBytes: 400 * KB, minWidth: 1000, ratio: 1.6 },
   fullPage: { kind: "image", maxBytes: 1536 * KB, minWidth: 800, tall: true },
   preview: { kind: "video", maxBytes: 3 * KB * KB },
+  home: { kind: "image", maxBytes: 500 * KB, minWidth: 1200 },
   site: { kind: "image", maxBytes: 1024 * KB, minWidth: 1200, ratio: 1200 / 630 },
 };
 
@@ -45,6 +47,8 @@ for (const kind of ["templates", "themes"])
 const config = path.join(ROOT, "apps/web/src/lib/config.ts");
 const siteImage = fs.readFileSync(config, "utf8").match(/siteImage = "([^"]+)"/)?.[1];
 if (siteImage && !only) links.push({ url: siteImage, field: "site", where: path.relative(ROOT, config) });
+
+if (!only) for (const url of homeImages) links.push({ url, field: "home", where: "apps/web/src/lib/home.json" });
 
 /** Width and height from the first bytes of a JPEG, PNG or WebP file, or null. */
 function dimensions(b) {

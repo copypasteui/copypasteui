@@ -1,0 +1,82 @@
+{
+  "stage": [
+    {
+      "slug": "canopy-resort",
+      "trade": "Resort"
+    },
+    {
+      "slug": "gearwright-garage",
+      "trade": "Garage"
+    },
+    {
+      "slug": "larder-lane-bakery",
+      "trade": "Bakery"
+    },
+    {
+      "slug": "motion-physio",
+      "trade": "Physio"
+    },
+    {
+      "slug": "marlowe-boutique",
+      "trade": "Boutique"
+    }
+  ],
+  "picks": [
+    {
+      "slug": "crestline-guiding",
+      "trade": "Walking guides"
+    },
+    {
+      "slug": "nord-architecture",
+      "trade": "Architects"
+    },
+    {
+      "slug": "fizzwhip-gelato",
+      "trade": "Gelato parlour"
+    },
+    {
+      "slug": "undercroft-cinema",
+      "trade": "Cinema"
+    },
+    {
+      "slug": "margin-books",
+      "trade": "Bookshop"
+    },
+    {
+      "slug": "wax-cellar-records",
+      "trade": "Record shop"
+    }
+  ],
+  "themes": [
+    {
+      "slug": "aether",
+      "share": 50
+    },
+    {
+      "slug": "poster",
+      "share": 24
+    },
+    {
+      "slug": "liquid",
+      "share": 26
+    }
+  ],
+  "sections": [
+    {
+      "slug": "gearwright-tracker",
+      "label": "Repair tracker"
+    },
+    {
+      "slug": "glaze-days-book",
+      "label": "Table booking"
+    },
+    {
+      "slug": "silverline-sessions",
+      "label": "Session timetable"
+    },
+    {
+      "slug": "wax-cellar-new-in",
+      "label": "New stock"
+    }
+  ]
+}

@@ -96,6 +96,7 @@ npm run build
 npx playwright@1.54.1 install chromium
 npm run screenshots              # apps/web/public/thumbs/ (git ignores it); --missing, --only <slug>
 npm run previews                 # videos; prints each one's #t= start for its link
+node apps/web/scripts/home-art.mjs   # the homepage's large pictures (picks in apps/web/src/lib/home.json)
 npm run images:upload -- --dry-run
 npm run images:upload
 ```

@@ -1,6 +1,6 @@
 // Uploads the maintainers' preview images to the copypasteui R2 bucket behind cdn.copypasteui.dev. A maintainer's
-// tool, run by hand on your own machine: CI never uploads. Every registry link on cdn.copypasteui.dev maps to a local
-// file at the same path under apps/web/public/ (made by `npm run screenshots` and `npm run previews`); links that
+// tool, run by hand on your own machine: CI never uploads. Every registry and homepage link on cdn.copypasteui.dev maps to a local
+// file at the same path under apps/web/public/ (made by `npm run screenshots`, `npm run previews` and apps/web/scripts/home-art.mjs); links that
 // already work are skipped, so it's safe to run again after adding a few sections.
 //
 // Usage (the token needs Workers R2 Storage: Edit; it stays in your shell, never in the repo):
@@ -12,6 +12,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { homeImages } from "./home-images.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CDN = "https://cdn.copypasteui.dev/";
@@ -60,6 +61,7 @@ for (const kind of ["templates", "themes"])
     if (f.endsWith(".json")) readImages(path.join(registry, kind, f)).forEach((u) => urls.add(u));
 const site = fs.readFileSync(path.join(ROOT, "apps/web/src/lib/config.ts"), "utf8").match(/siteImage = "([^"]+)"/)?.[1];
 if (site) urls.add(site);
+homeImages.forEach((u) => urls.add(u));
 
 const files = [...urls]
   .map((u) => u.replace(/#.*$/, ""))

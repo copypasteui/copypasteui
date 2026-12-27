@@ -17,16 +17,20 @@ const OUT = path.join(WEB, "public/thumbs/home");
 const PORT = 4323;
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : "";
 
-const templates = ["canopy-resort", "gearwright-garage", "larder-lane-bakery", "motion-physio", "marlowe-boutique", "wax-cellar-records"];
-const more = ["crestline-guiding", "nord-architecture", "fizzwhip-gelato", "undercroft-cinema", "lockfast-brewery", "margin-books"];
-const themes = ["aether", "poster", "liquid"];
-const sections = ["gearwright-tracker", "glaze-days-book", "silverline-sessions", "wax-cellar-new-in"];
-
+// The same picks the page renders. Shown full width: 1.5x; shown half width or less: 1x.
+const home = JSON.parse(fs.readFileSync(path.join(WEB, "src/lib/home.json"), "utf8"));
+const template = (scale) => (t) => ({ name: `template-${t.slug}`, url: `/preview/template/${t.slug}`, w: 1440, h: 900, scale });
 const jobs = [
-  ...templates.map((s) => ({ name: `template-${s}`, url: `/preview/template/${s}`, w: 1440, h: 900, scale: 1.5 })),
-  ...more.map((s) => ({ name: `template-${s}`, url: `/preview/template/${s}`, w: 1440, h: 900, scale: 1 })),
-  ...themes.map((t) => ({ name: `theme-${t}`, url: `/preview/template/ledger-accountants?theme=${t}`, w: 1440, h: 810, scale: 1.5 })),
-  ...sections.map((s) => ({ name: `section-${s}`, url: `/preview/${s}`, w: 1200, h: 680, scale: 1 })),
+  ...home.stage.map(template(1.5)),
+  ...home.picks.map(template(1)),
+  ...home.themes.map((t) => ({
+    name: `theme-${t.slug}`,
+    url: `/preview/template/ledger-accountants?theme=${t.slug}`,
+    w: 1440,
+    h: 810,
+    scale: 1.5,
+  })),
+  ...home.sections.map((s) => ({ name: `section-${s.slug}`, url: `/preview/${s.slug}`, w: 1200, h: 680, scale: 1 })),
 ].filter((j) => j.name.includes(only));
 
 fs.mkdirSync(OUT, { recursive: true });

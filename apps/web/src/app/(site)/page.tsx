@@ -3,38 +3,15 @@ import CopyCommand from "@/components/home/CopyCommand";
 import TemplateStage from "@/components/home/TemplateStage";
 import ThemeSlices from "@/components/home/ThemeSlices";
 import { config } from "@/lib/config";
+import home from "@/lib/home.json";
 import { homeArt } from "@/lib/homeArt";
 import { industries } from "@/lib/industries";
 import { getComponent, getTemplate, getTheme, templates, withTheme } from "@/lib/registry";
 import { JsonLd, canonical, owner } from "@/lib/seo";
 
-const stage = [
-  { slug: "canopy-resort", trade: "Resort" },
-  { slug: "gearwright-garage", trade: "Garage" },
-  { slug: "larder-lane-bakery", trade: "Bakery" },
-  { slug: "motion-physio", trade: "Physio" },
-  { slug: "marlowe-boutique", trade: "Boutique" },
-];
-const picks = [
-  { slug: "crestline-guiding", trade: "Walking guides" },
-  { slug: "nord-architecture", trade: "Architects" },
-  { slug: "fizzwhip-gelato", trade: "Gelato parlour" },
-  { slug: "undercroft-cinema", trade: "Cinema" },
-  { slug: "margin-books", trade: "Bookshop" },
-  { slug: "wax-cellar-records", trade: "Record shop" },
-];
-// Share of the picture each theme gets: the headline stays whole in the first, and the card runs across the other two.
-const sliced = [
-  { slug: "aether", share: 50 },
-  { slug: "poster", share: 24 },
-  { slug: "liquid", share: 26 },
-];
-const single = [
-  { slug: "gearwright-tracker", label: "Repair tracker" },
-  { slug: "glaze-days-book", label: "Table booking" },
-  { slug: "silverline-sessions", label: "Session timetable" },
-  { slug: "wax-cellar-new-in", label: "New stock" },
-];
+// What the homepage shows. The artwork scripts read the same file, so a new pick is shot, uploaded and checked too.
+// A theme's share is its part of the split picture: the headline stays whole in the first, the card runs across the rest.
+const { stage, picks, themes: sliced, sections: single } = home;
 
 export const metadata = { ...canonical("/") };
 
