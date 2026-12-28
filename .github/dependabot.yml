@@ -1,5 +1,7 @@
 # Weekly dependency updates, grouped so they arrive as a few pull requests rather than dozens. The groups take minor
 # and patch versions only: a major upgrade comes as its own pull request, so a breaking one can't hold up the rest.
+# Majors listed under "ignore" are done by hand: TypeScript and ESLint wait for eslint-config-next and typescript-eslint,
+# and lint-staged and the Node types follow the oldest Node version we support.
 # CI (lint, typecheck, tests, build, smoke tests) has to pass before one is merged.
 version: 2
 updates:
@@ -7,6 +9,17 @@ updates:
     directory: /
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 8
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "lint-staged"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       next-react:
         patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom", "eslint-config-next"]
@@ -20,6 +33,11 @@ updates:
   - package-ecosystem: npm
     directory: /tests/recipes
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       recipe-tests:
         patterns: ["*"]
